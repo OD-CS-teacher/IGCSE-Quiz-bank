@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS Level Computer Science 9618 – CPU Architecture and Processor Operations</title>
+<style>
+  :root {
+    --navy-dark: #0a1628;
+    --navy-main: #102442;
+    --navy-mid: #1a365d;
+    --blue-accent: #2563eb;
+    --blue-hover: #1d4ed8;
+    --blue-light: #eff6ff;
+    --blue-border: #bfdbfe;
+    --slate-bg: #f1f5f9;
+    --white: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-color: #cbd5e1;
+    --success-bg: #ecfdf5;
+    --success-border: #10b981;
+    --success-text: #065f46;
+    --error-bg: #fef2f2;
+    --error-border: #ef4444;
+    --error-text: #991b1b;
+    --warning-bg: #fffbeb;
+    --warning-border: #f59e0b;
+    --warning-text: #92400e;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(10, 22, 40, 0.08);
+    --shadow-md: 0 4px 12px rgba(10, 22, 40, 0.12);
+    --shadow-lg: 0 10px 25px rgba(10, 22, 40, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--navy-dark);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header Bar */
+  .exam-header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+    color: var(--white);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .syllabus-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 2px;
+  }
+
+  .exam-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .view-toggle button {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .view-toggle button.active {
+    background: var(--blue-accent);
+    color: var(--white);
+  }
+
+  .view-toggle button:hover:not(.active) {
+    color: var(--white);
+  }
+
+  /* Main Container */
+  .main-container {
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    flex: 1;
+  }
+
+  /* Welcome Screen */
+  .welcome-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    max-width: 820px;
+    margin: 24px auto;
+  }
+
+  .welcome-banner {
+    background: linear-gradient(135deg, var(--navy-main) 0%, var(--navy-mid) 100%);
+    color: var(--white);
+    padding: 36px 40px;
+    border-bottom: 4px solid var(--blue-accent);
+  }
+
+  .welcome-badge {
+    display: inline-block;
+    background: rgba(37, 99, 235, 0.35);
+    border: 1px solid #60a5fa;
+    color: #dbeafe;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .welcome-banner h1 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+
+  .welcome-banner p {
+    color: #cbd5e1;
+    font-size: 1rem;
+  }
+
+  .welcome-body {
+    padding: 32px 40px 40px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .meta-box {
+    background: var(--slate-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .meta-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .meta-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy-main);
+    margin-top: 2px;
+  }
+
+  .instructions-box {
+    background: var(--blue-light);
+    border-left: 4px solid var(--blue-accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+
+  .instructions-box h2 {
+    font-size: 1.05rem;
+    color: var(--navy-main);
+    margin-bottom: 10px;
+  }
+
+  .instructions-box ul {
+    padding-left: 20px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .instructions-box li {
+    margin-bottom: 6px;
+  }
+
+  .start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .mode-select-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+    text-decoration: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--blue-accent);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--blue-hover);
+  }
+
+  .btn-navy {
+    background-color: var(--navy-mid);
+    color: var(--white);
+  }
+
+  .btn-navy:hover:not(:disabled) {
+    background-color: var(--navy-main);
+  }
+
+  .btn-secondary {
+    background-color: var(--white);
+    color: var(--navy-main);
+    border-color: var(--border-color);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--slate-bg);
+    border-color: #94a3b8;
+  }
+
+  .btn-solution {
+    background-color: var(--navy-mid);
+    color: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-size: 0.9rem;
+  }
+
+  .btn-solution:hover {
+    background-color: var(--blue-accent);
+  }
+
+  .btn-solution.is-open {
+    background-color: #334155;
+  }
+
+  .btn-finish {
+    background-color: #059669;
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+  }
+
+  .btn-finish:hover {
+    background-color: #047857;
+  }
+
+  /* Progress & Navigator Panel */
+  .nav-dashboard {
+    background: var(--navy-main);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+
+  .progress-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  .progress-stats {
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+
+  .progress-stats strong {
+    color: var(--white);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .q-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .q-pill {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+
+  .q-pill:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: #93c5fd;
+  }
+
+  .q-pill.answered {
+    background: rgba(37, 99, 235, 0.35);
+    border-color: #60a5fa;
+    color: var(--white);
+  }
+
+  .q-pill.answered::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  .q-pill.active {
+    background: var(--white);
+    color: var(--navy-dark);
+    border-color: var(--white);
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.6);
+  }
+
+  .pill-legend {
+    margin-left: auto;
+    display: flex;
+    gap: 14px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot-answered {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    display: inline-block;
+  }
+
+  /* Question Cards */
+  .question-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .q-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--slate-bg);
+  }
+
+  .q-number-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .q-num {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--navy-main);
+  }
+
+  .q-type-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--slate-bg);
+    color: var(--text-secondary);
+  }
+
+  .q-marks-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--navy-mid);
+    background: var(--blue-light);
+    border: 1px solid var(--blue-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .q-stem {
+    font-size: 1.04rem;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    white-space: pre-line;
+  }
+
+  .register-transfer-box {
+    font-family: "Consolas", "Monaco", "Courier New", monospace;
+    background: var(--slate-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    margin: 12px 0;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--navy-main);
+    display: inline-block;
+  }
+
+  /* Multiple Choice Options */
+  .mcq-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mcq-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+  }
+
+  .mcq-option:hover:not(.locked) {
+    border-color: var(--blue-accent);
+    background-color: #f8fafc;
+  }
+
+  .mcq-option.selected {
+    border-color: var(--blue-accent);
+    background-color: var(--blue-light);
+  }
+
+  .mcq-letter {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    background: var(--white);
+    margin-top: -1px;
+  }
+
+  .mcq-option.selected .mcq-letter {
+    border-color: var(--blue-accent);
+    background: var(--blue-accent);
+    color: var(--white);
+  }
+
+  .mcq-text {
+    flex: 1;
+    padding-top: 2px;
+  }
+
+  /* Open-ended Answer Area */
+  .open-answer-block {
+    margin-top: 8px;
+  }
+
+  .textarea-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .open-textarea {
+    width: 100%;
+    min-height: 155px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+    background: #f8fafc;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    resize: vertical;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .open-textarea:focus {
+    outline: none;
+    border-color: var(--blue-accent);
+    background: var(--white);
+  }
+
+  .solution-controls {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .solution-hint-text {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+  }
+
+  /* Expandable Worked Solution Panel */
+  .solution-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease-out;
+  }
+
+  .solution-drawer.open {
+    grid-template-rows: 1fr;
+  }
+
+  .solution-drawer-inner {
+    overflow: hidden;
+  }
+
+  .worked-solution-panel {
+    margin-top: 16px;
+    background: #f0f7ff;
+    border: 1px solid #93c5fd;
+    border-left: 5px solid var(--blue-accent);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+  }
+
+  .worked-solution-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--navy-mid);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .worked-solution-body {
+    font-size: 0.96rem;
+    color: var(--text-primary);
+    white-space: pre-line;
+    line-height: 1.65;
+  }
+
+  /* Bottom Navigation Footer */
+  .quiz-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 18px 24px;
+    background: var(--navy-main);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .nav-btn-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Results & Review Section */
+  .results-summary-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .results-header {
+    background: linear-gradient(135deg, var(--navy-main) 0%, var(--navy-mid) 100%);
+    color: var(--white);
+    padding: 28px 32px;
+    border-bottom: 4px solid var(--blue-accent);
+  }
+
+  .results-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+  }
+
+  .results-header p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+  }
+
+  .results-body {
+    padding: 28px 32px;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .score-tile {
+    background: var(--slate-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    text-align: center;
+  }
+
+  .score-tile.highlight {
+    background: var(--blue-light);
+    border-color: var(--blue-border);
+  }
+
+  .score-tile-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--navy-main);
+    line-height: 1.2;
+  }
+
+  .score-tile.highlight .score-tile-value {
+    color: var(--blue-accent);
+  }
+
+  .score-tile-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .self-assess-notice {
+    background: var(--warning-bg);
+    border: 1px solid #fcd34d;
+    border-left: 5px solid var(--warning-border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    color: var(--warning-text);
+    font-size: 0.95rem;
+    margin-bottom: 22px;
+  }
+
+  .self-assess-notice strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+
+  .results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Review Cards */
+  .review-section-heading {
+    color: var(--white);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 12px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .review-status-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .status-correct {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+  }
+
+  .status-incorrect {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+  }
+
+  .status-unanswered {
+    background: var(--slate-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+  }
+
+  .status-self {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+  }
+
+  .review-mcq-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    background: var(--white);
+  }
+
+  .review-mcq-option.is-correct {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success-text);
+  }
+
+  .review-mcq-option.is-wrong-choice {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
+  }
+
+  .review-tag {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .review-tag.correct {
+    background: #10b981;
+    color: var(--white);
+  }
+
+  .review-tag.incorrect {
+    background: #ef4444;
+    color: var(--white);
+  }
+
+  .student-response-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+
+  .student-response-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .student-response-content {
+    font-size: 0.96rem;
+    color: var(--text-primary);
+    white-space: pre-line;
+  }
+
+  .student-response-empty {
+    font-style: italic;
+    color: #94a3b8;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 640px) {
+    .welcome-banner, .welcome-body, .question-card, .results-header, .results-body {
+      padding: 22px 18px;
+    }
+    .pill-legend {
+      width: 100%;
+      margin-left: 0;
+      margin-top: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <span class="syllabus-tag">Cambridge International AS &amp; A Level Computer Science (9618)</span>
+      <span class="exam-title">AS Level Computer Science 9618 – CPU Architecture and Processor Operations</span>
+    </div>
+    <div class="header-controls hidden" id="headerControls">
+      <div class="view-toggle" role="group" aria-label="Question layout mode">
+        <button type="button" id="btnModeSingle" class="active" onclick="setLayoutMode('single')">One-by-One View</button>
+        <button type="button" id="btnModeAll" onclick="setLayoutMode('all')">All Questions View</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main-container">
+
+  <!-- 1. WELCOME SCREEN -->
+  <section id="welcomeScreen" class="welcome-card">
+    <div class="welcome-banner">
+      <span class="welcome-badge">Examination Practice Paper</span>
+      <h1>AS Level Computer Science 9618 – CPU Architecture and Processor Operations</h1>
+      <p>Structured examination practice covering the Fetch-Execute cycle, processor architecture, two-pass assembly, interrupts, registers, and bit manipulation.</p>
+    </div>
+    <div class="welcome-body">
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Syllabus</div>
+          <div class="meta-value">Cambridge 9618 (AS)</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Total Questions</div>
+          <div class="meta-value">10 Questions</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Section A (Q1–Q5)</div>
+          <div class="meta-value">5 Multiple Choice (5 marks)</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Section B (Q6–Q10)</div>
+          <div class="meta-value">5 Written Answers (18 marks)</div>
+        </div>
+      </div>
+
+      <div class="instructions-box">
+        <h2>Candidate Instructions</h2>
+        <ul>
+          <li><strong>Questions 1–5 (Multiple Choice):</strong> Select one option (A, B, C, or D) for each question. Your selections are recorded and automatically marked when you finish the quiz.</li>
+          <li><strong>Questions 6–10 (Open-Ended Written Questions):</strong> Type your complete answer in the response box provided. After writing your answer, click <strong>Show Solution</strong> directly below that question to reveal the official worked solution and compare your response.</li>
+          <li><strong>Navigation:</strong> Switch between <em>One-by-One View</em> and <em>All Questions View</em> at any time, or jump directly to any question (1–10). All typed responses and selections are preserved automatically.</li>
+        </ul>
+      </div>
+
+      <div class="start-actions">
+        <div class="mode-select-group">
+          <label for="initialModeSelect"><strong>Preferred Layout:</strong></label>
+          <select id="initialModeSelect" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.9rem;">
+            <option value="single">One Question at a Time</option>
+            <option value="all">Scrollable All-Questions View</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="startQuiz()">Start Examination Practice</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ACTIVE QUIZ SCREEN -->
+  <section id="quizScreen" class="hidden">
+    <div class="nav-dashboard">
+      <div class="progress-top">
+        <span class="progress-stats" id="progressText">Question 1 of 10</span>
+        <span class="progress-stats" id="answeredCountText">0 of 10 answered</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="q-pills" id="questionPills"></div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="quiz-footer-bar">
+      <div class="nav-btn-group" id="singleNavButtons">
+        <button type="button" class="btn btn-secondary" id="btnPrev" onclick="navigateQuestion(-1)">Previous Question</button>
+        <button type="button" class="btn btn-primary" id="btnNext" onclick="navigateQuestion(1)">Next Question</button>
+      </div>
+      <div style="margin-left: auto;">
+        <button type="button" class="btn btn-finish" onclick="finishQuiz()">Finish Quiz &amp; View Results</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. RESULTS & ANSWER REVIEW SCREEN -->
+  <section id="resultsScreen" class="hidden">
+    <div class="results-summary-card">
+      <div class="results-header">
+        <h2>Examination Practice Summary &amp; Review</h2>
+        <p>AS Level Computer Science 9618 – CPU Architecture and Processor Operations</p>
+      </div>
+      <div class="results-body">
+        <div class="score-grid" id="scoreGrid"></div>
+
+        <div class="self-assess-notice">
+          <strong>Important: Self-Assessment Required for Questions 6–10 (18 marks total)</strong>
+          Open-ended written responses are not automatically marked. Review each of your typed answers below alongside the official worked solution and mark allocation to assess your performance accurately.
+        </div>
+
+        <div class="results-actions">
+          <button type="button" class="btn btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+          <button type="button" class="btn btn-secondary" onclick="expandAllReviewSolutions(true)">Show All Worked Solutions</button>
+          <button type="button" class="btn btn-secondary" onclick="expandAllReviewSolutions(false)">Hide All Worked Solutions</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="review-section-heading">Complete Answer Review (Questions 1–10)</h3>
+    <div id="reviewContainer"></div>
+
+    <div style="margin-top: 28px; text-align: center;">
+      <button type="button" class="btn btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const QUESTIONS = [
+    {
+      id: 1,
+      type: "mcq",
+      marks: 1,
+      marksLabel: "1 mark",
+      question: "During the Fetch-Execute cycle, what is the role of the Control Unit (CU) during the 'decode' stage?",
+      options: [
+        { letter: "A", text: "To interpret the instruction in the Current Instruction Register (CIR)." },
+        { letter: "B", text: "To increment the Program Counter (PC)." },
+        { letter: "C", text: "To perform addition and subtraction on data." },
+        { letter: "D", text: "To move the instruction from memory to the MDR." }
+      ],
+      correctLetter: "A",
+      workedSolution: null
+    },
+    {
+      id: 2,
+      type: "mcq",
+      marks: 1,
+      marksLabel: "1 mark",
+      question: "A processor is described as having a 'Quad-core' architecture. How does increasing the number of cores generally affect performance?",
+      options: [
+        { letter: "A", text: "It allows more than one instruction to be processed simultaneously through parallel processing." },
+        { letter: "B", text: "It allows the clock speed to increase automatically without generating extra heat." },
+        { letter: "C", text: "It increases the maximum capacity of the RAM." },
+        { letter: "D", text: "It increases the speed at which a single instruction travels through the data bus." }
+      ],
+      correctLetter: "A",
+      workedSolution: null
+    },
+    {
+      id: 3,
+      type: "mcq",
+      marks: 1,
+      marksLabel: "1 mark",
+      question: "During the two-pass assembly process of a program written in assembly language, which of the following tasks is carried out exclusively during the second pass?",
+      options: [
+        { letter: "A", text: "Validating whether all directive statements and declared identifiers have unique names" },
+        { letter: "B", text: "Scanning source code to identify and record forward references in the symbol table" },
+        { letter: "C", text: "Building the symbol table to record symbolic label names and their assigned memory addresses" },
+        { letter: "D", text: "Replacing symbolic labels with their resolved numerical addresses in the generated machine code instructions" }
+      ],
+      correctLetter: "D",
+      workedSolution: null
+    },
+    {
+      id: 4,
+      type: "mcq",
+      marks: 1,
+      marksLabel: "1 mark",
+      question: "Which of the following describes the function of the Address Bus in a processor?",
+      options: [
+        { letter: "A", text: "It carries command signals from the Control Unit to other components." },
+        { letter: "B", text: "It carries the location of the memory port to be accessed from the CPU to the memory." },
+        { letter: "C", text: "It is a bi-directional bus used to synchronize the system clock." },
+        { letter: "D", text: "It carries data currently being processed between the CPU and memory." }
+      ],
+      correctLetter: "B",
+      workedSolution: null
+    },
+    {
+      id: 5,
+      type: "mcq",
+      marks: 1,
+      marksLabel: "1 mark",
+      question: "What is the primary function of the Interrupt Service Routine (ISR)?",
+      options: [
+        { letter: "A", text: "To store the current contents of the registers in the stack before an interrupt starts." },
+        { letter: "B", text: "To provide the instructions required to handle a specific interrupt signal." },
+        { letter: "C", text: "To prevent interrupts from occurring during the fetch cycle." },
+        { letter: "D", text: "To determine the priority level of different hardware devices." }
+      ],
+      correctLetter: "B",
+      workedSolution: "The ISR is a specific set of instructions (a program) that is executed by the CPU to handle a particular interrupt signal."
+    },
+    {
+      id: 6,
+      type: "open",
+      marks: 2,
+      marksLabel: "2 marks",
+      question: "In the context of the Von Neumann model, state the stored program concept.",
+      workedSolution: "The stored program concept is the principle that both data and instructions are stored in the same read-write memory, allowing the CPU to fetch and execute instructions from memory addresses."
+    },
+    {
+      id: 7,
+      type: "open",
+      marks: 3,
+      marksLabel: "3 marks",
+      question: "Compare the immediate addressing mode with the direct addressing mode in assembly language instructions.",
+      workedSolution: null
+    },
+    {
+      id: 8,
+      type: "open",
+      marks: 5,
+      marksLabel: "5 marks",
+      question: "Explain the exact sequence of steps taken by the processor when an interrupt is detected and handled at the end of the Fetch-Execute cycle.",
+      workedSolution: "When an interrupt is detected at the end of the Fetch-Execute cycle, the processor takes the following steps:\n1. It finishes the execution of the current instruction.\n2. It saves the current state of the processor, including the Program Counter (PC) and CPU registers, usually by pushing them onto the system stack.\n3. It loads the Program Counter with the starting address of the appropriate Interrupt Service Routine (ISR), which is determined by the interrupt vector.\n4. It executes the ISR to handle the event.\n5. Once the ISR is complete, it restores the previously saved processor state, allowing the main program to resume from where it was interrupted."
+    },
+    {
+      id: 9,
+      type: "open",
+      marks: 3,
+      marksLabel: "3 marks",
+      question: "In the Von Neumann model, the Central Processing Unit (CPU) uses several special purpose registers during the Fetch-Execute cycle.\n\n(a) Describe the purpose of the Memory Address Register (MAR) and the Memory Data Register (MDR). [2]\n\n(b) During the fetch stage of the cycle, the following register transfer occurs:\nMAR → memory → MDR\nExplain what is happening during this specific step. [1]",
+      workedSolution: "(a) The Memory Address Register (MAR) holds the address of the memory location that is currently being accessed for a read or write operation. The Memory Data Register (MDR) stores the actual data or instruction that has been fetched from memory or is about to be written to memory.\n(b) This step represents the CPU using the address stored in the MAR to identify a location in main memory, then copying the data from that location into the MDR via the data bus."
+    },
+    {
+      id: 10,
+      type: "open",
+      marks: 5,
+      marksLabel: "5 marks",
+      question: "A programmer is writing a routine to manipulate bit-level data stored in the Accumulator (ACC). The current 8-bit binary value in the ACC is 1011 0011.\n\n(a) Show the result of performing a logical left shift (LSL) by 2 places on the value 1011 0011. [1]\n\n(b) The programmer wants to ensure that the 4 most significant bits of an 8-bit value are cleared (set to 0) while keeping the 4 least significant bits unchanged. Identify the logic operation (e.g., AND, OR, XOR) and the 8-bit mask required to achieve this. [2]\n\n(c) Explain the difference between direct addressing and indirect addressing in the context of fetching an operand for an assembly instruction. [2]",
+      workedSolution: "(a) The result is 1100 1100 (the bits shift left and two zeros are introduced at the right). [1 point]\n(b) The operation is AND and the mask is 0000 1111. [2 points]\n(c) In direct addressing, the operand's address is specified directly in the instruction. In indirect addressing, the address in the instruction points to another memory location which contains the actual address of the operand. [2 points]"
+    }
+  ];
+
+  let state = {
+    currentQuestionIndex: 0,
+    layoutMode: "single",
+    mcqAnswers: {},
+    openAnswers: {},
+    solutionVisible: {},
+    reviewSolutionVisible: {}
+  };
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function formatQuestionStem(text) {
+    const escaped = escapeHtml(text);
+    return escaped.replace(
+      /MAR → memory → MDR/g,
+      '<div class="register-transfer-box">MAR &rarr; memory &rarr; MDR</div>'
+    );
+  }
+
+  function startQuiz() {
+    const chosenMode = document.getElementById("initialModeSelect").value;
+    state.layoutMode = chosenMode;
+    document.getElementById("welcomeScreen").classList.add("hidden");
+    document.getElementById("resultsScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    document.getElementById("headerControls").classList.remove("hidden");
+    updateLayoutToggleButtons();
+    renderQuizView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setLayoutMode(mode) {
+    state.layoutMode = mode;
+    updateLayoutToggleButtons();
+    renderQuizView();
+  }
+
+  function updateLayoutToggleButtons() {
+    const btnSingle = document.getElementById("btnModeSingle");
+    const btnAll = document.getElementById("btnModeAll");
+    if (state.layoutMode === "single") {
+      btnSingle.classList.add("active");
+      btnAll.classList.remove("active");
+    } else {
+      btnAll.classList.add("active");
+      btnSingle.classList.remove("active");
+    }
+  }
+
+  function isQuestionAnswered(q) {
+    if (q.type === "mcq") {
+      return Boolean(state.mcqAnswers[q.id]);
+    } else {
+      const val = state.openAnswers[q.id];
+      return Boolean(val && val.trim().length > 0);
+    }
+  }
+
+  function updateProgressUI() {
+    const answeredCount = QUESTIONS.filter(isQuestionAnswered).length;
+    const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+
+    document.getElementById("answeredCountText").innerHTML =
+      `<strong>${answeredCount}</strong> of ${QUESTIONS.length} answered`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+
+    if (state.layoutMode === "single") {
+      document.getElementById("progressText").innerHTML =
+        `Question <strong>${state.currentQuestionIndex + 1}</strong> of ${QUESTIONS.length}`;
+    } else {
+      document.getElementById("progressText").innerHTML =
+        `Viewing <strong>All ${QUESTIONS.length} Questions</strong>`;
+    }
+
+    const pillsContainer = document.getElementById("questionPills");
+    pillsContainer.innerHTML = "";
+
+    QUESTIONS.forEach((q, idx) => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "q-pill";
+      if (isQuestionAnswered(q)) pill.classList.add("answered");
+      if (state.layoutMode === "single" && idx === state.currentQuestionIndex) {
+        pill.classList.add("active");
+      }
+      pill.textContent = q.id;
+      pill.title = `Go to Question ${q.id} (${isQuestionAnswered(q) ? "Answered" : "Unanswered"})`;
+      pill.onclick = () => jumpToQuestion(idx);
+      pillsContainer.appendChild(pill);
+    });
+
+    const legend = document.createElement("div");
+    legend.className = "pill-legend";
+    legend.innerHTML = `
+      <span class="legend-item"><span class="dot-answered"></span> Answered</span>
+    `;
+    pillsContainer.appendChild(legend);
+  }
+
+  function jumpToQuestion(index) {
+    state.currentQuestionIndex = index;
+    if (state.layoutMode === "single") {
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      updateProgressUI();
+      const targetCard = document.getElementById(`question-card-${QUESTIONS[index].id}`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  function navigateQuestion(delta) {
+    const nextIdx = state.currentQuestionIndex + delta;
+    if (nextIdx >= 0 && nextIdx < QUESTIONS.length) {
+      state.currentQuestionIndex = nextIdx;
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function selectMcqOption(questionId, letter) {
+    state.mcqAnswers[questionId] = letter;
+    const optionButtons = document.querySelectorAll(`[data-mcq-q="${questionId}"]`);
+    optionButtons.forEach((btn) => {
+      if (btn.getAttribute("data-letter") === letter) {
+        btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", "true");
+      } else {
+        btn.classList.remove("selected");
+        btn.setAttribute("aria-pressed", "false");
+      }
+    });
+    updateProgressUI();
+  }
+
+  function handleOpenInput(questionId, value) {
+    state.openAnswers[questionId] = value;
+    updateProgressUI();
+  }
+
+  function toggleSolution(questionId) {
+    const isOpen = !state.solutionVisible[questionId];
+    state.solutionVisible[questionId] = isOpen;
+
+    const drawer = document.getElementById(`solution-drawer-${questionId}`);
+    const btn = document.getElementById(`btn-solution-${questionId}`);
+
+    if (drawer) {
+      drawer.classList.toggle("open", isOpen);
+    }
+    if (btn) {
+      btn.textContent = isOpen ? "Hide Solution" : "Show Solution";
+      btn.classList.toggle("is-open", isOpen);
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+  }
+
+  function buildQuestionCardHTML(q) {
+    const typeLabel = q.type === "mcq" ? "Multiple Choice" : "Written Response";
+    let bodyHTML = "";
+
+    if (q.type === "mcq") {
+      const selectedLetter = state.mcqAnswers[q.id] || null;
+      const optionsHTML = q.options
+        .map((opt) => {
+          const isSelected = selectedLetter === opt.letter;
+          return `
+            <button
+              type="button"
+              class="mcq-option ${isSelected ? "selected" : ""}"
+              data-mcq-q="${q.id}"
+              data-letter="${opt.letter}"
+              aria-pressed="${isSelected}"
+              onclick="selectMcqOption(${q.id}, '${opt.letter}')"
+            >
+              <span class="mcq-letter">${opt.letter}</span>
+              <span class="mcq-text">${escapeHtml(opt.text)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      bodyHTML = `<div class="mcq-options">${optionsHTML}</div>`;
+    } else {
+      const savedText = state.openAnswers[q.id] || "";
+      const isSolOpen = Boolean(state.solutionVisible[q.id]);
+      const solutionContent = q.workedSolution
+        ? escapeHtml(q.workedSolution)
+        : "<em>No worked solution was provided in the examination source document for this question.</em>";
+
+      bodyHTML = `
+        <div class="open-answer-block">
+          <label class="textarea-label" for="textarea-q-${q.id}">
+            Write your answer out first, then check it against the worked solution.
+          </label>
+          <textarea
+            id="textarea-q-${q.id}"
+            class="open-textarea"
+            placeholder="Write your answer here..."
+            oninput="handleOpenInput(${q.id}, this.value)"
+          >${escapeHtml(savedText)}</textarea>
+
+          <div class="solution-controls">
+            <button
+              type="button"
+              id="btn-solution-${q.id}"
+              class="btn btn-solution ${isSolOpen ? "is-open" : ""}"
+              aria-expanded="${isSolOpen}"
+              onclick="toggleSolution(${q.id})"
+            >${isSolOpen ? "Hide Solution" : "Show Solution"}</button>
+            <span class="solution-hint-text">Your written answer stays saved while viewing the solution.</span>
+          </div>
+
+          <div id="solution-drawer-${q.id}" class="solution-drawer ${isSolOpen ? "open" : ""}">
+            <div class="solution-drawer-inner">
+              <div class="worked-solution-panel">
+                <div class="worked-solution-title">Official Worked Solution (${escapeHtml(q.marksLabel)})</div>
+                <div class="worked-solution-body">${solutionContent}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <article class="question-card" id="question-card-${q.id}">
+        <div class="q-card-header">
+          <div class="q-number-badge">
+            <span class="q-num">Question ${q.id}</span>
+            <span class="q-type-tag">${typeLabel}</span>
+          </div>
+          <span class="q-marks-badge">${escapeHtml(q.marksLabel)}</span>
+        </div>
+        <div class="q-stem">${formatQuestionStem(q.question)}</div>
+        ${bodyHTML}
+      </article>
+    `;
+  }
+
+  function renderQuizView() {
+    const container = document.getElementById("questionsContainer");
+    const singleNav = document.getElementById("singleNavButtons");
+
+    if (state.layoutMode === "single") {
+      const q = QUESTIONS[state.currentQuestionIndex];
+      container.innerHTML = buildQuestionCardHTML(q);
+      singleNav.classList.remove("hidden");
+      document.getElementById("btnPrev").disabled = state.currentQuestionIndex === 0;
+      document.getElementById("btnNext").disabled = state.currentQuestionIndex === QUESTIONS.length - 1;
+    } else {
+      container.innerHTML = QUESTIONS.map(buildQuestionCardHTML).join("");
+      singleNav.classList.add("hidden");
+    }
+
+    updateProgressUI();
+  }
+
+  function finishQuiz() {
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("headerControls").classList.add("hidden");
+    document.getElementById("resultsScreen").classList.remove("hidden");
+
+    const mcqs = QUESTIONS.filter((q) => q.type === "mcq");
+    let correctCount = 0;
+    let incorrectCount = 0;
+    let awardedMarks = 0;
+    const maxAutoMarks = mcqs.reduce((acc, q) => acc + q.marks, 0);
+
+    mcqs.forEach((q) => {
+      const chosen = state.mcqAnswers[q.id];
+      if (chosen === q.correctLetter) {
+        correctCount += 1;
+        awardedMarks += q.marks;
+      } else {
+        incorrectCount += 1;
+      }
+    });
+
+    const percentage = Math.round((awardedMarks / maxAutoMarks) * 100);
+
+    document.getElementById("scoreGrid").innerHTML = `
+      <div class="score-tile highlight">
+        <div class="score-tile-value">${awardedMarks} / ${maxAutoMarks}</div>
+        <div class="score-tile-label">Auto-Marked Score</div>
+      </div>
+      <div class="score-tile highlight">
+        <div class="score-tile-value">${percentage}%</div>
+        <div class="score-tile-label">MCQ Percentage</div>
+      </div>
+      <div class="score-tile">
+        <div class="score-tile-value">${correctCount}</div>
+        <div class="score-tile-label">Correct (Q1–Q5)</div>
+      </div>
+      <div class="score-tile">
+        <div class="score-tile-value">${incorrectCount}</div>
+        <div class="score-tile-label">Incorrect / Unanswered</div>
+      </div>
+    `;
+
+    // Default open-ended review solutions to visible if the user already opened them during the quiz
+    QUESTIONS.filter((q) => q.type === "open").forEach((q) => {
+      state.reviewSolutionVisible[q.id] = Boolean(state.solutionVisible[q.id]);
+    });
+
+    renderReviewSection();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleReviewSolution(questionId) {
+    const isOpen = !state.reviewSolutionVisible[questionId];
+    state.reviewSolutionVisible[questionId] = isOpen;
+
+    const drawer = document.getElementById(`review-drawer-${questionId}`);
+    const btn = document.getElementById(`btn-review-sol-${questionId}`);
+
+    if (drawer) drawer.classList.toggle("open", isOpen);
+    if (btn) {
+      btn.textContent = isOpen ? "Hide Solution" : "Show Solution";
+      btn.classList.toggle("is-open", isOpen);
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+  }
+
+  function expandAllReviewSolutions(openState) {
+    QUESTIONS.filter((q) => q.type === "open").forEach((q) => {
+      state.reviewSolutionVisible[q.id] = openState;
+      const drawer = document.getElementById(`review-drawer-${q.id}`);
+      const btn = document.getElementById(`btn-review-sol-${q.id}`);
+      if (drawer) drawer.classList.toggle("open", openState);
+      if (btn) {
+        btn.textContent = openState ? "Hide Solution" : "Show Solution";
+        btn.classList.toggle("is-open", openState);
+        btn.setAttribute("aria-expanded", String(openState));
+      }
+    });
+  }
+
+  function renderReviewSection() {
+    const reviewContainer = document.getElementById("reviewContainer");
+
+    reviewContainer.innerHTML = QUESTIONS.map((q) => {
+      if (q.type === "mcq") {
+        const chosen = state.mcqAnswers[q.id] || null;
+        const isCorrect = chosen === q.correctLetter;
+
+        let statusBadge = "";
+        if (!chosen) {
+          statusBadge = `<span class="review-status-pill status-unanswered">Not Answered (0 / ${q.marks})</span>`;
+        } else if (isCorrect) {
+          statusBadge = `<span class="review-status-pill status-correct">Correct (${q.marks} / ${q.marks})</span>`;
+        } else {
+          statusBadge = `<span class="review-status-pill status-incorrect">Incorrect (0 / ${q.marks})</span>`;
+        }
+
+        const optionsListHTML = q.options
+          .map((opt) => {
+            const isOptCorrect = opt.letter === q.correctLetter;
+            const isOptChosenWrong = chosen === opt.letter && !isOptCorrect;
+            let rowClass = "review-mcq-option";
+            let tagHTML = "";
+
+            if (isOptCorrect) {
+              rowClass += " is-correct";
+              tagHTML =
+                chosen === opt.letter
+                  ? `<span class="review-tag correct">Your Answer &bull; Correct</span>`
+                  : `<span class="review-tag correct">Correct Answer</span>`;
+            } else if (isOptChosenWrong) {
+              rowClass += " is-wrong-choice";
+              tagHTML = `<span class="review-tag incorrect">Your Answer</span>`;
+            }
+
+            return `
+              <div class="${rowClass}">
+                <strong>${opt.letter}.</strong>
+                <span style="flex:1;">${escapeHtml(opt.text)}</span>
+                ${tagHTML}
+              </div>
+            `;
+          })
+          .join("");
+
+        const explanationBlock = q.workedSolution
+          ? `
+            <div class="worked-solution-panel">
+              <div class="worked-solution-title">Official Worked Solution</div>
+              <div class="worked-solution-body">${escapeHtml(q.workedSolution)}</div>
+            </div>
+          `
+          : "";
+
+        return `
+          <article class="question-card">
+            <div class="q-card-header">
+              <div class="q-number-badge">
+                <span class="q-num">Question ${q.id}</span>
+                ${statusBadge}
+              </div>
+              <span class="q-marks-badge">${escapeHtml(q.marksLabel)}</span>
+            </div>
+            <div class="q-stem">${formatQuestionStem(q.question)}</div>
+            <div>${optionsListHTML}</div>
+            ${explanationBlock}
+          </article>
+        `;
+      } else {
+        const studentText = state.openAnswers[q.id];
+        const hasText = Boolean(studentText && studentText.trim().length > 0);
+        const isOpen = Boolean(state.reviewSolutionVisible[q.id]);
+        const solutionContent = q.workedSolution
+          ? escapeHtml(q.workedSolution)
+          : "<em>No worked solution was provided in the examination source document for this question.</em>";
+
+        return `
+          <article class="question-card">
+            <div class="q-card-header">
+              <div class="q-number-badge">
+                <span class="q-num">Question ${q.id}</span>
+                <span class="review-status-pill status-self">Self-Assessment Required</span>
+              </div>
+              <span class="q-marks-badge">${escapeHtml(q.marksLabel)}</span>
+            </div>
+            <div class="q-stem">${formatQuestionStem(q.question)}</div>
+
+            <div class="student-response-box">
+              <div class="student-response-label">Your Written Response</div>
+              <div class="student-response-content ${hasText ? "" : "student-response-empty"}">${
+                hasText ? escapeHtml(studentText) : "No written answer submitted."
+              }</div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-review-sol-${q.id}"
+              class="btn btn-solution ${isOpen ? "is-open" : ""}"
+              aria-expanded="${isOpen}"
+              onclick="toggleReviewSolution(${q.id})"
+            >${isOpen ? "Hide Solution" : "Show Solution"}</button>
+
+            <div id="review-drawer-${q.id}" class="solution-drawer ${isOpen ? "open" : ""}">
+              <div class="solution-drawer-inner">
+                <div class="worked-solution-panel">
+                  <div class="worked-solution-title">Official Worked Solution (${escapeHtml(q.marksLabel)})</div>
+                  <div class="worked-solution-body">${solutionContent}</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+    }).join("");
+  }
+
+  function restartQuiz() {
+    state = {
+      currentQuestionIndex: 0,
+      layoutMode: state.layoutMode,
+      mcqAnswers: {},
+      openAnswers: {},
+      solutionVisible: {},
+      reviewSolutionVisible: {}
+    };
+
+    document.getElementById("resultsScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    document.getElementById("headerControls").classList.remove("hidden");
+    updateLayoutToggleButtons();
+    renderQuizView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
