@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IGCSE 0478 CPU Performance Lab</title>
+<style>
+:root{--navy:#142342;--blue:#2860c8;--teal:#087e72;--bg:#f2f6fc;--line:#d8e1ed;--muted:#65738a;--green:#16834a;--orange:#c47713}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17243a;font:15px/1.5 Arial,sans-serif}.wrap{max-width:1120px;margin:22px auto;padding:0 14px}
+header{background:linear-gradient(120deg,#122044,#285dc5);color:#fff;padding:25px;border-radius:18px;position:relative;overflow:hidden}
+h1{font-size:27px;margin:0 0 5px}header p{margin:0;color:#e5edff}.tag{display:inline-block;margin-top:12px;padding:5px 11px;border:1px solid #ffffff45;border-radius:25px;background:#ffffff1c;font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.tab{border:0;border-radius:10px 10px 0 0;padding:12px 15px;background:#e3eaf5;color:#263750;font-weight:bold;cursor:pointer}.tab.active{background:#fff;color:#2457c5}
+.panel{background:#fff;border:1px solid var(--line);border-radius:0 14px 14px;padding:20px;min-height:480px}.pane{display:none}.pane.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.card h3{margin:0 0 8px;font-size:17px}.muted{color:var(--muted)}.small{font-size:13px}
+.sliderrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:12px 0 4px}.sliderrow label{font-weight:bold}.value{background:#eef4ff;color:#2457c5;border-radius:8px;padding:5px 10px;font-weight:bold;min-width:76px;text-align:center}
+input[type=range]{width:100%;accent-color:#2860c8}.explain{background:#f4f8ff;border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+.cpuvisual{background:linear-gradient(145deg,#1b3158,#304d7c);border-radius:15px;padding:16px;color:white;min-height:230px}
+.cpu-chip{width:190px;height:155px;margin:8px auto 13px;border:9px solid #9bb5d5;border-radius:17px;background:linear-gradient(135deg,#d9e4f2,#91a9c7);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 7px 0 #0e1c36}
+.cores{display:grid;gap:7px;width:85%;height:78%}.core{border:2px solid #24416e;border-radius:7px;background:linear-gradient(135deg,#f8fbff,#c5d5e9);color:#19365e;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px}
+.core.one{grid-template-columns:1fr}.cores[data-count="2"]{grid-template-columns:1fr 1fr}.cores[data-count="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cores[data-count="8"]{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.pin{position:absolute;inset:-16px;border:1px dashed #d5e4f7;border-radius:20px;pointer-events:none}
+.metric{background:#ffffff16;border:1px solid #ffffff30;border-radius:10px;padding:9px;text-align:center}.metric strong{display:block;font-size:22px}.metric span{font-size:11px;color:#e4edff}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cache-demo{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.cachebox{padding:8px 10px;border-radius:8px;background:#eef4ff;border:1px solid #cadbfa;font-size:12px}.cachebox.hit{background:#e9f8ef;border-color:#8bd3a7}.cachebox.ram{background:#fff5e6;border-color:#edc47e}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue);color:white}.teal{background:var(--teal);color:white}.secondary{background:#e8edf5;color:#263750}.dark{background:#24344f;color:white}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{padding:13px;border-radius:10px;background:#effaf4;border:1px solid #a8dfba;margin-top:12px}.compare{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.compare th,.compare td{padding:9px;border-bottom:1px solid #e5eaf1;text-align:left}.compare th{background:#f5f7fb;color:#52627a}
+.question{padding:14px;border:1px solid var(--line);border-radius:11px;margin:11px 0}.question h3{font-size:16px;margin:0 0 9px}.option{display:block;padding:7px 9px;margin:4px 0;border-radius:7px;cursor:pointer}.option:hover{background:#f4f7fc}.feedback{display:none;padding:10px;border-radius:8px;margin-top:8px}.feedback.show{display:block}.good{background:#effaf3;color:#17633a}.bad{background:#fff2ed;color:#9b3c25}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:22px}.panel{padding:13px}.metrics{grid-template-columns:1fr 1fr 1fr}.cpu-chip{width:165px;height:140px}}
+</style></head>
+<body><canvas id="fireworks"></canvas><div class="wrap">
+<header><h1>CPU Performance Lab 🚀</h1><p>Cambridge IGCSE Computer Science 0478 · Chapter 3 – Characteristics of the CPU</p><span class="tag">Experiment · Compare · Master the concepts</span></header>
+<nav class="tabs">
+<button class="tab active" data-tab="lab">1. CPU Lab</button>
+<button class="tab" data-tab="compare">2. Compare CPUs</button>
+<button class="tab" data-tab="quiz">3. Questions & Answers</button>
+</nav>
+<main class="panel">
+<section class="pane active" id="lab">
+<h2>Experiment with the three CPU characteristics</h2>
+<p class="muted">Change the settings and see how clock speed, cache size and number of cores affect the simplified performance model.</p>
+<div class="grid">
+<div class="card">
+<h3>⚙️ Set up your CPU</h3>
+<div class="sliderrow"><label for="clock">1. Clock speed</label><span class="value" id="clock-val">3.0 GHz</span></div>
+<input id="clock" type="range" min="1" max="5" step=".5" value="3">
+<p class="small muted">Higher clock speed = more fetch-decode-execute cycles each second.</p>
+<div class="sliderrow"><label for="cache">2. Cache size</label><span class="value" id="cache-val">8 MB</span></div>
+<input id="cache" type="range" min="2" max="32" step="2" value="8">
+<p class="small muted">Larger cache can keep more frequently used instructions and data close to the CPU.</p>
+<div class="sliderrow"><label for="cores">3. Number of cores</label><span class="value" id="cores-val">4 cores</span></div>
+<input id="cores" type="range" min="1" max="8" step="1" value="4">
+<p class="small muted">More cores allow more instructions/tasks to be processed in parallel when software supports it.</p>
+<div class="explain" id="live-explain"><b>Try this:</b> Move one slider at a time. Predict what will happen before looking at the results.</div>
+</div>
+<div class="cpuvisual">
+<div style="text-align:center;font-weight:bold;letter-spacing:.04em">YOUR VIRTUAL CPU</div>
+<div class="cpu-chip"><div class="pin"></div><div class="cores" id="core-display" data-count="4"><div class="core">CORE 1</div><div class="core">CORE 2</div><div class="core">CORE 3</div><div class="core">CORE 4</div></div></div>
+<div class="metrics">
+<div class="metric"><strong id="m-clock">3.0</strong><span>GHz clock speed</span></div>
+<div class="metric"><strong id="m-cores">4</strong><span>Processing cores</span></div>
+<div class="metric"><strong id="m-throughput">12B</strong><span>Illustrative instructions/s</span></div>
+</div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>🧠 Cache memory experiment</h3><p class="small muted">Imagine the CPU needs the same instruction/data repeatedly. Press the button to simulate 10 requests.</p>
+<div class="cache-demo" id="cache-visual"><span class="cachebox">CPU</span><span>→</span><span class="cachebox">CACHE</span><span>→</span><span class="cachebox ram">RAM</span></div>
+<button class="teal" id="cache-run">Run 10 data requests</button>
+<div class="result" id="cache-result">Ready. Run the experiment to see cache hits and RAM accesses.</div></div>
+<div class="card"><h3>💡 What did you discover?</h3><div id="discovery"><p><b>Clock speed:</b> measured in Hertz (Hz). 1 GHz means one billion cycles per second.</p><p><b>Cache size:</b> very small, very fast memory on or close to the CPU. It stores copies of frequently used data/instructions.</p><p><b>Number of cores:</b> each core works like its own CPU, with its own CU, ALU, ACC and registers.</p></div></div>
+</div>
+<p class="small muted" style="margin-top:12px"><b>Important:</b> The instructions-per-second figure is a simplified learning model based on the examples in your notes (clock speed × cores). Real CPU performance also depends on the program, architecture, cache behaviour and other factors; GHz does not guarantee an exact instruction count.</p>
+</section>
+
+<section class="pane" id="compare">
+<h2>CPU Showdown – Which processor is better for parallel work?</h2>
+<p class="muted">Compare the processors below. Then answer the challenge question.</p>
+<div class="grid">
+<div class="card"><h3>CPU A – The Speedster</h3><p>Clock speed: <b>4 GHz</b><br>Cache: <b>4 MB</b><br>Cores: <b>1</b></p><div class="result"><b>Simple model:</b><br>4 × 1 = <b>4 billion</b> instruction opportunities per second.</div></div>
+<div class="card"><h3>CPU B – The Team Worker</h3><p>Clock speed: <b>3 GHz</b><br>Cache: <b>8 MB</b><br>Cores: <b>4</b></p><div class="result"><b>Simple model:</b><br>3 × 4 = <b>12 billion</b> instruction opportunities per second.</div></div>
+</div>
+<table class="compare"><thead><tr><th>Characteristic</th><th>CPU A</th><th>CPU B</th></tr></thead><tbody><tr><td>Clock speed</td><td>4 GHz</td><td>3 GHz</td></tr><tr><td>Cache size</td><td>4 MB</td><td>8 MB</td></tr><tr><td>Number of cores</td><td>1 (single-core)</td><td>4 (quad-core)</td></tr><tr><td>Simple clock × cores model</td><td>4 billion</td><td>12 billion</td></tr></tbody></table>
+<div class="question"><h3>Challenge: Which CPU is likely to handle a task that can be split into several parts more efficiently?</h3>
+<label class="option"><input type="radio" name="showdown" value="a"> CPU A, because its clock speed is higher.</label>
+<label class="option"><input type="radio" name="showdown" value="b"> CPU B, because it has multiple cores and can process tasks in parallel.</label>
+<label class="option"><input type="radio" name="showdown" value="c"> They must always perform exactly the same.</label>
+<button class="primary" id="showdown-check">Check answer</button><div id="showdown-feedback" class="feedback"></div></div>
+<div class="explain"><b>Remember:</b> A dual-core CPU has two processing units. Each core can execute an instruction independently, so parallel processing can take place. A quad-core CPU has four cores.</div>
+</section>
+
+<section class="pane" id="quiz">
+<h2>Questions & Answers – Test yourself</h2>
+<p class="muted">Choose an answer for each question, then press Check all answers. Correct answers trigger fireworks and a sound effect.</p>
+<div id="quiz-area"></div>
+<div class="toolbar"><button class="primary" id="quiz-check">Check all answers</button><button class="secondary" id="quiz-retry">Try again</button></div>
+<div id="quiz-total" class="feedback"></div>
+<div class="explain"><b>Exam tip:</b> For explain questions, link the characteristic to its effect on CPU performance. For example: “A larger cache stores more frequently used instructions/data, so fewer fetches from RAM are needed.”</div>
+</section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function updateCPU(){
+ const clock=Number($("clock").value),cache=Number($("cache").value),cores=Number($("cores").value);
+ $("clock-val").textContent=clock.toFixed(1)+" GHz";$("cache-val").textContent=cache+" MB";$("cores-val").textContent=cores+" cores";
+ $("m-clock").textContent=clock.toFixed(1);$("m-cores").textContent=cores;$("m-throughput").textContent=(clock*cores).toFixed(1).replace(".0","")+"B";
+ const display=$("core-display");display.dataset.count=cores;display.innerHTML=Array.from({length:cores},(_,i)=>`<div class="core">CORE ${i+1}</div>`).join("");
+ $("live-explain").innerHTML=clock!==3?`<b>Clock speed changed:</b> At ${clock.toFixed(1)} GHz, the simplified model represents about ${(clock*1).toFixed(1)} billion cycles per second for one core.`:cache!==8?`<b>Cache size changed:</b> ${cache} MB gives space for more frequently used instructions/data than a smaller cache.`:`<b>Core count changed:</b> ${cores} cores can work on separate instructions/tasks in parallel when the program supports it.`;
+}
+["clock","cache","cores"].forEach(id=>$(id).addEventListener("input",updateCPU));updateCPU();
+function runCache(){
+ const size=Number($("cache").value),hits=Math.min(9,Math.max(2,Math.round(size/2)+2)),misses=10-hits;
+ $("cache-visual").innerHTML=`<span class="cachebox">CPU</span><span>→</span><span class="cachebox hit">CACHE<br>${hits} hits</span><span>→</span><span class="cachebox ram">RAM<br>${misses} reads</span>`;
+ $("cache-result").innerHTML=`<b>Simulation result:</b> ${hits} cache hits and ${misses} RAM accesses.<br>A cache hit means the needed item was found in cache. A cache miss means it had to be fetched from RAM. In this simplified repeated-request example, a larger cache can hold more frequently used items.`;
+}
+$("cache-run").onclick=runCache;
+document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tab,.pane").forEach(x=>x.classList.remove("active"));btn.classList.add("active");$(btn.dataset.tab).classList.add("active")});
+function celebrate(){
+ fireworks();
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),now=ctx.currentTime;
+ [660,880,1100,1320].forEach((freq,i)=>{let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.setValueAtTime(freq,now+i*.09);gain.gain.setValueAtTime(.0001,now+i*.09);gain.gain.exponentialRampToValueAtTime(.16,now+i*.09+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.22);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.09);osc.stop(now+i*.09+.24)});
+ }catch(e){}
+}
+function fireworks(){const c=$("fireworks"),ctx=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;let p=[];for(let b=0;b<4;b++){let x=Math.random()*c.width,y=Math.random()*c.height*.5;for(let i=0;i<42;i++){let a=2*Math.PI*i/42,v=2+Math.random()*4;p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60,h:Math.random()*360})}}let f=0;function draw(){ctx.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.04;q.life--;ctx.fillStyle=`hsla(${q.h},95%,60%,${Math.max(0,q.life/60)})`;ctx.fillRect(q.x,q.y,4,4)});p=p.filter(q=>q.life>0);if(p.length&&f++<80)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height)}draw()}
+$("showdown-check").onclick=()=>{let v=document.querySelector('input[name="showdown"]:checked'),fb=$("showdown-feedback");fb.className="feedback show "+(v&&v.value==="b"?"good":"bad");fb.innerHTML=v&&v.value==="b"?"<b>Correct! 🎉</b> CPU B has four cores, so it can process separate parts of a suitable program in parallel.":"<b>Not quite.</b> For a task that can be split into parallel parts, multiple cores can work at the same time. The best answer is CPU B.";if(v&&v.value==="b")celebrate()};
+const questions=[
+{q:"What are the THREE common characteristics used to describe CPU performance?",o:["Clock speed, cache size and number of cores","RAM size, screen size and resolution","File size, bandwidth and battery size","Input speed, output speed and storage"],a:0,e:"The three characteristics in the lesson are clock speed, cache size and number of cores."},
+{q:"In which unit is clock speed measured?",o:["Bytes (B)","Hertz (Hz)","Pixels","Metres"],a:1,e:"Clock speed is measured in Hertz (Hz), commonly Gigahertz (GHz) in modern computers."},
+{q:"What does clock speed measure?",o:["The amount of data stored permanently","The number of fetch-decode-execute cycles that can take place in one second","The number of cores in the CPU","The size of the cache"],a:1,e:"Clock speed measures how many FDE cycles can take place in one second."},
+{q:"A CPU has a clock speed of 3.5 GHz. What does 3.5 GHz mean?",o:["3.5 million cycles per second","3.5 thousand cycles per second","About 3.5 billion cycles per second","3.5 bytes per second"],a:2,e:"Giga means billion. 3.5 GHz means approximately 3.5 billion clock cycles per second."},
+{q:"What is cache memory?",o:["A large permanent storage device","Very small, very fast memory on or close to the CPU","A type of output device","The main power supply"],a:1,e:"Cache is very small, very fast memory on or close to the CPU."},
+{q:"Why can a larger cache improve CPU performance?",o:["It allows more frequently used instructions/data to be stored, reducing fetches from RAM","It increases the monitor resolution","It removes the need for a CPU","It makes the hard drive larger"],a:0,e:"A larger cache can store more frequently used data/instructions. The CPU needs fewer, slower fetches from RAM."},
+{q:"Compared with cache, RAM generally has:",o:["Faster read/write speed","Slower read/write speed","No ability to store data","The same physical location inside the CPU"],a:1,e:"Cache has significantly faster read/write speed than RAM, so retrieving data from cache is quicker."},
+{q:"What is a CPU core?",o:["A type of memory address","A separate processing unit that can fetch, decode and execute instructions","A cooling fan","A data bus"],a:1,e:"A core works like its own CPU and can fetch, decode and execute instructions."},
+{q:"What does a dual-core processor contain, according to the lesson notes?",o:["Two separate processing units","Two hard drives","Two operating systems","One processing unit used twice as fast"],a:0,e:"A dual-core processor has two separate processing units. Each core has its own CU, ALU, ACC and registers."},
+{q:"Why can multiple cores improve performance?",o:["They make every instruction run on every core at once","They allow separate instructions/tasks to be processed at the same time","They increase the size of the screen","They remove the need for cache"],a:1,e:"Multiple cores can process separate instructions at the same time (parallel processing), when the program can make use of this."},
+{q:"A quad-core CPU runs at 3 GHz. Using the simplified example in the notes, what is 4 × 3 billion?",o:["7 billion","9 billion","12 billion","3 billion"],a:2,e:"4 cores × 3 billion gives 12 billion instruction opportunities per second in the simplified example."},
+{q:"State ONE component that each core in a dual-core processor has of its own.",o:["Control Unit (CU)","Monitor","Keyboard","Hard disk"],a:0,e:"Each core has its own Control Unit, ALU, Accumulator and registers."}
+];
+function renderQuiz(){ $("quiz-area").innerHTML=questions.map((q,i)=>`<div class="question" id="qbox${i}"><h3>Q${i+1}. ${q.q}</h3>${q.o.map((v,j)=>`<label class="option"><input type="radio" name="ans${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${v}</label>`).join("")}<div class="feedback" id="qfb${i}"></div></div>`).join("");$("quiz-total").className="feedback";$("quiz-total").textContent=""}
+$("quiz-check").onclick=()=>{let score=0,answered=0;questions.forEach((q,i)=>{let pick=document.querySelector(`input[name="ans${i}"]:checked`),fb=$("qfb"+i),ok=pick&&Number(pick.value)===q.a;if(pick)answered++;if(ok){score++;fb.className="feedback show good";fb.innerHTML="<b>Correct! 🎆</b><br>"+q.e;celebrate()}else{fb.className="feedback show bad";fb.innerHTML="<b>Correct answer: "+String.fromCharCode(65+q.a)+". "+q.o[q.a]+"</b><br>"+q.e}});let total=$("quiz-total");total.className="feedback show "+(score>=9?"good":"bad");total.innerHTML=`<b>Your score: ${score} / ${questions.length}</b> · Answered: ${answered}/${questions.length}. ${score>=10?"Excellent work!":score>=7?"Good progress – review the explanations.":"Read the feedback and try again."}`;total.scrollIntoView({behavior:"smooth",block:"nearest"})};
+$("quiz-retry").onclick=renderQuiz;renderQuiz();
+</script></body></html>
