@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGCSE 0478 CPU Fetch–Decode–Execute Simulator</title>
+<style>
+:root{--navy:#142342;--blue:#2860c8;--teal:#087e72;--bg:#f2f6fb;--line:#d7e0ed;--muted:#65738a;--green:#16834a;--amber:#b96a08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17243a;font:15px/1.5 Arial,sans-serif}
+.wrap{max-width:1200px;margin:20px auto;padding:0 14px}
+header{background:linear-gradient(120deg,#122044,#285dc5);color:#fff;padding:24px;border-radius:17px}
+h1{font-size:27px;margin:0 0 5px}header p{margin:0;color:#e5edff}.tag{display:inline-block;margin-top:12px;background:#ffffff20;border:1px solid #ffffff40;border-radius:30px;padding:5px 11px;font-size:13px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 4px 16px #1423420a}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+button,select{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--blue);color:white}.secondary{background:#e8edf5;color:#263750}.teal{background:var(--teal);color:white}.dark{background:#24344f;color:white}
+.status{background:#eef4ff;border:1px solid #d8e5ff;border-radius:10px;padding:12px;margin:12px 0}.phase{font-weight:bold;color:#2457c5}.instruction{font-size:17px;font-weight:bold;margin:5px 0}
+.cpu-board{border:2px solid #253b61;border-radius:14px;padding:13px;background:#f8faff}
+.cpu-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:bold;color:#233b65}
+.cpu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.unit{border:1.5px solid #cbd7e8;border-radius:10px;padding:10px;background:white;min-height:82px;position:relative;transition:.2s}
+.unit.active{border:2px solid #e39a26;background:#fff8e9;box-shadow:0 0 0 3px #f8e7c6}
+.unit.changed{border:2px solid #27a36a;background:#effaf4}
+.unit .name{font-weight:bold;color:#244d91;font-size:14px}.unit .value{font-family:Consolas,monospace;font-size:17px;font-weight:bold;margin-top:5px;overflow-wrap:anywhere}.unit .role{font-size:11px;color:#718096;margin-top:3px}
+.memory{margin-top:10px;border:1.5px solid #a9bad3;border-radius:10px;background:#fff;padding:10px}
+.mem-head{display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:#244d91;margin-bottom:7px}
+.memrow{display:grid;grid-template-columns:55px 1fr 1fr;gap:7px;padding:6px 8px;border-radius:6px;font:13px Consolas,monospace}
+.memrow:nth-child(even){background:#f1f5fa}.memrow.active{background:#fff0d5;outline:1px solid #e5a33d}
+.bus{margin:10px 0;padding:9px;border-radius:9px;background:#eaf3ff;border:1px dashed #8eb3e9;color:#234b83;text-align:center;font-size:13px}
+.bus strong{color:#173d7b}.bus.active{background:#fff0d5;border-color:#e2a13c;color:#784600}
+.stepbox{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.stepbox .stepname{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-weight:bold}
+.stepbox p{margin:5px 0 0}.register-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reg{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}.reg b{color:#244d91}.reg span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.program{width:100%;border-collapse:collapse;font-size:13px}.program th,.program td{padding:8px;text-align:left;border-bottom:1px solid #e4eaf2}.program th{color:#53647d;background:#f6f8fb}.program tr.current{background:#fff2d8;font-weight:bold}
+select{padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white}
+.concept{border-left:4px solid #2860c8;padding:9px 12px;background:#f5f8ff;border-radius:0 8px 8px 0;margin:8px 0}
+.quizq{padding:12px;border:1px solid var(--line);border-radius:10px;margin:9px 0}.quizq label{display:block;padding:5px 0;cursor:pointer}.feedback{display:none;padding:10px;border-radius:8px;margin-top:8px}.feedback.show{display:block}.good{background:#effaf3;color:#17633a}.bad{background:#fff2ed;color:#9b3c25}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.cpu-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){h1{font-size:22px}.cpu-grid,.register-list{grid-template-columns:1fr}.memrow{grid-template-columns:42px 1fr 1fr;font-size:11px}}
+</style></head>
+<body><div class="wrap">
+<header>
+<h1>CPU Fetch–Decode–Execute Simulator</h1>
+<p>Cambridge IGCSE Computer Science 0478 · Chapter 3 – CPU Architecture</p>
+<div class="tag">Explore the CPU one step at a time</div>
+</header>
+
+<div class="layout">
+<section class="card">
+<h2>1. Watch the CPU work</h2>
+<p class="muted small">Press <b>Next step</b> to move through the cycle. Watch which register changes, what travels along the buses and what the Control Unit does.</p>
+<div class="toolbar">
+<button class="primary" id="next">Next step ▶</button>
+<button class="teal" id="auto">▶ Play cycle</button>
+<button class="secondary" id="reset">↻ Reset</button>
+<label class="small" style="display:flex;align-items:center;gap:6px">Example:
+<select id="example"><option value="add">ADD example</option><option value="load">LOAD example</option><option value="store">STORE example</option></select></label>
+</div>
+<div class="status"><div class="phase" id="phase">READY – Start the cycle</div><div class="instruction" id="instruction">Program: LDA 20 → ADD 21 → OUT</div><div id="explain" class="muted">The CPU will fetch an instruction from memory, decode it and execute it.</div></div>
+<div class="cpu-board">
+<div class="cpu-title"><span>CPU (Central Processing Unit)</span><span class="small">Processor</span></div>
+<div class="cpu-grid">
+<div class="unit" id="u-pc"><div class="name">PC – Program Counter</div><div class="value" id="v-pc">00</div><div class="role">Address of the next instruction</div></div>
+<div class="unit" id="u-mar"><div class="name">MAR – Memory Address Register</div><div class="value" id="v-mar">—</div><div class="role">Address of the memory location being accessed</div></div>
+<div class="unit" id="u-mdr"><div class="name">MDR – Memory Data Register</div><div class="value" id="v-mdr">—</div><div class="role">Data/instruction transferred to or from memory</div></div>
+<div class="unit" id="u-cir"><div class="name">CIR – Current Instruction Register</div><div class="value" id="v-cir">—</div><div class="role">Instruction currently being decoded/executed</div></div>
+<div class="unit" id="u-acc"><div class="name">ACC – Accumulator</div><div class="value" id="v-acc">0</div><div class="role">Stores results of calculations and data being processed</div></div>
+<div class="unit" id="u-cu"><div class="name">CU – Control Unit</div><div class="value" id="v-cu">Waiting</div><div class="role">Decodes instructions and sends control signals</div></div>
+<div class="unit" id="u-alu" style="grid-column:1/-1"><div class="name">ALU – Arithmetic Logic Unit</div><div class="value" id="v-alu">Waiting</div><div class="role">Performs arithmetic calculations and logical operations</div></div>
+</div>
+<div class="bus" id="bus"><strong>System buses:</strong> Address bus · Data bus · Control bus<br><span id="bus-text">No data is moving yet.</span></div>
+<div class="memory">
+<div class="mem-head"><span>Main memory (RAM)</span><span class="small">Address | Contents</span></div>
+<div id="memory-rows"></div>
+</div>
+</div>
+<div class="stepbox"><div class="stepname" id="stepname">What is happening?</div><p id="steptext">Start by fetching the first instruction. The PC contains the address of the next instruction.</p></div>
+</section>
+
+<aside class="card">
+<h2>2. Register quick guide</h2>
+<p class="muted small">Select a register to see its job in simple language.</p>
+<div class="register-list" id="register-guide">
+<div class="reg"><b>PC</b><span>Holds the address of the next instruction.</span></div>
+<div class="reg"><b>MAR</b><span>Holds the address in memory that the CPU wants to access.</span></div>
+<div class="reg"><b>MDR</b><span>Holds the data or instruction being transferred to/from memory.</span></div>
+<div class="reg"><b>CIR</b><span>Holds the current instruction while it is decoded and executed.</span></div>
+<div class="reg"><b>ACC</b><span>Holds data and the results of calculations.</span></div>
+<div class="reg"><b>CU</b><span>Decodes the instruction and coordinates CPU operations.</span></div>
+<div class="reg"><b>ALU</b><span>Performs arithmetic and logical operations.</span></div>
+</div>
+<div class="concept"><b>Remember the three stages</b><br><b>FETCH:</b> Get the instruction from memory.<br><b>DECODE:</b> Work out what the instruction means.<br><b>EXECUTE:</b> Carry out the instruction.</div>
+<h2 style="margin-top:18px">3. Instruction sequence</h2>
+<table class="program"><thead><tr><th>Address</th><th>Instruction / data</th></tr></thead><tbody id="program-table"></tbody></table>
+<div class="stepbox"><b>What do the buses do?</b>
+<p class="small"><b>Address bus:</b> carries the address from CPU to memory.</p>
+<p class="small"><b>Data bus:</b> carries instructions/data between CPU and memory.</p>
+<p class="small"><b>Control bus:</b> carries control signals, e.g. memory read/write.</p></div>
+</aside>
+</div>
+
+<section class="card" style="margin-top:15px">
+<h2>4. Check your understanding</h2>
+<p class="muted small">Answer these questions after using the simulator.</p>
+<div id="questions"></div>
+<button class="primary" id="mark">Check my answers</button>
+<div id="quiz-result" class="feedback"></div>
+</section>
+</div>
+<script>
+const examples={
+add:{title:"LDA 20 → ADD 21 → OUT",rows:[["00","LDA 20"],["01","ADD 21"],["02","OUT"],["20","7"],["21","5"]],steps:[
+{phase:"FETCH 1 – PC → MAR",active:["pc","mar"],pc:"00",mar:"00",mdr:"—",cir:"—",acc:"0",cu:"Fetch",alu:"Waiting",bus:"Address bus: address 00 is sent to memory.",name:"Fetch: copy the address",text:"The PC contains 00, the address of the next instruction. This address is copied into the MAR so RAM knows which location to access."},
+{phase:"FETCH 2 – Memory → MDR",active:["mar","mdr"],pc:"01",mar:"00",mdr:"LDA 20",cir:"—",acc:"0",cu:"Read",alu:"Waiting",bus:"Control bus: READ signal. Data bus: instruction LDA 20 moves to the MDR.",name:"Fetch: read the instruction",text:"The Control Unit sends a READ signal. RAM sends the instruction stored at address 00 along the data bus into the MDR. The PC has moved to the next instruction address."},
+{phase:"FETCH 3 – MDR → CIR",active:["mdr","cir"],pc:"01",mar:"00",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"Fetch complete",alu:"Waiting",bus:"The instruction is copied from MDR to CIR.",name:"Fetch: place instruction in CIR",text:"The instruction is copied from the MDR into the CIR. The CIR now holds the instruction that the CPU is about to decode."},
+{phase:"DECODE – Control Unit",active:["cir","cu"],pc:"01",mar:"00",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"Decode LDA 20",alu:"Waiting",bus:"The CU decodes the opcode LDA and identifies operand address 20.",name:"Decode: understand the instruction",text:"The Control Unit decodes LDA 20. LDA means 'load the contents of memory into the accumulator'. The operand 20 tells the CPU which memory address contains the data."},
+{phase:"EXECUTE – Fetch operand address",active:["mar","cu"],pc:"01",mar:"20",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"Read address 20",alu:"Not required",bus:"Address bus: 20 is sent to RAM. Control bus: READ.",name:"Execute: locate the data",text:"To execute LDA 20, the CPU needs the value stored at address 20. The address 20 is placed in MAR and a memory READ signal is sent."},
+{phase:"EXECUTE – Data → MDR",active:["mdr","mar"],pc:"01",mar:"20",mdr:"7",cir:"LDA 20",acc:"0",cu:"Read data",alu:"Not required",bus:"Data bus: value 7 moves from RAM address 20 to MDR.",name:"Execute: receive the data",text:"RAM sends the value 7 from address 20 along the data bus into the MDR."},
+{phase:"EXECUTE – MDR → ACC",active:["mdr","acc"],pc:"01",mar:"20",mdr:"7",cir:"LDA 20",acc:"7",cu:"Load complete",alu:"Not required",bus:"The value 7 is copied from MDR into the Accumulator.",name:"Execute: load the accumulator",text:"The value in the MDR is copied into the ACC. The LDA instruction is now complete. The accumulator contains 7."},
+{phase:"FETCH 1 – PC → MAR",active:["pc","mar"],pc:"01",mar:"01",mdr:"7",cir:"LDA 20",acc:"7",cu:"Fetch",alu:"Waiting",bus:"Address bus: address 01 is sent to memory.",name:"Start the next instruction",text:"The CPU repeats the fetch–decode–execute cycle. The PC now points to address 01, where the ADD instruction is stored."},
+{phase:"FETCH 2 – Memory → MDR",active:["mar","mdr"],pc:"02",mar:"01",mdr:"ADD 21",cir:"LDA 20",acc:"7",cu:"Read",alu:"Waiting",bus:"READ signal. Data bus: ADD 21 moves to MDR.",name:"Fetch: read ADD",text:"RAM sends the instruction ADD 21 from address 01 into the MDR. The PC moves on to address 02."},
+{phase:"FETCH 3 – MDR → CIR",active:["mdr","cir"],pc:"02",mar:"01",mdr:"ADD 21",cir:"ADD 21",acc:"7",cu:"Fetch complete",alu:"Waiting",bus:"ADD 21 is copied from MDR into CIR.",name:"Fetch: load CIR",text:"The ADD 21 instruction is copied into the CIR."},
+{phase:"DECODE – Control Unit",active:["cir","cu"],pc:"02",mar:"01",mdr:"ADD 21",cir:"ADD 21",acc:"7",cu:"Decode ADD 21",alu:"Waiting",bus:"CU identifies ADD as an arithmetic instruction and 21 as the operand address.",name:"Decode: understand ADD",text:"The CU decodes ADD 21. ADD means add the value stored at memory address 21 to the value already in the accumulator."},
+{phase:"EXECUTE – Fetch operand",active:["mar","mdr"],pc:"02",mar:"21",mdr:"5",cir:"ADD 21",acc:"7",cu:"Read address 21",alu:"Waiting",bus:"Address bus: 21. READ signal. Data bus returns value 5 to MDR.",name:"Execute: get the value to add",text:"The CPU reads the value stored at address 21. The value 5 is transferred into the MDR."},
+{phase:"EXECUTE – ALU adds",active:["alu","acc"],pc:"02",mar:"21",mdr:"5",cir:"ADD 21",acc:"12",cu:"Coordinate operation",alu:"7 + 5 = 12",bus:"The ALU receives the ACC value 7 and MDR value 5. Result 12 is stored in ACC.",name:"Execute: perform the calculation",text:"The ALU adds 7 (from ACC) and 5 (from MDR). The result, 12, is stored in the accumulator."},
+{phase:"FETCH 1 – PC → MAR",active:["pc","mar"],pc:"02",mar:"02",mdr:"5",cir:"ADD 21",acc:"12",cu:"Fetch",alu:"7 + 5 = 12",bus:"Address bus: address 02 is sent to memory.",name:"Fetch the OUT instruction",text:"The PC points to address 02. The CPU begins fetching the OUT instruction."},
+{phase:"FETCH 2 – Memory → MDR",active:["mar","mdr"],pc:"03",mar:"02",mdr:"OUT",cir:"ADD 21",acc:"12",cu:"Read",alu:"7 + 5 = 12",bus:"READ signal. Data bus: OUT moves from RAM to MDR.",name:"Read OUT",text:"The OUT instruction is transferred from RAM into the MDR. The PC advances to address 03."},
+{phase:"FETCH 3 – MDR → CIR",active:["mdr","cir"],pc:"03",mar:"02",mdr:"OUT",cir:"OUT",acc:"12",cu:"Fetch complete",alu:"7 + 5 = 12",bus:"OUT is copied from MDR into CIR.",name:"Load OUT into CIR",text:"The OUT instruction is copied into the CIR, ready to be decoded."},
+{phase:"DECODE – Control Unit",active:["cir","cu"],pc:"03",mar:"02",mdr:"OUT",cir:"OUT",acc:"12",cu:"Decode OUT",alu:"7 + 5 = 12",bus:"CU recognises OUT: send the accumulator contents to an output device.",name:"Decode OUT",text:"The CU recognises OUT. This instruction sends the value currently stored in the accumulator to an output device."},
+{phase:"EXECUTE – Output",active:["acc","cu"],pc:"03",mar:"02",mdr:"OUT",cir:"OUT",acc:"12",cu:"Output complete",alu:"7 + 5 = 12",bus:"The value 12 is sent to the output device.",name:"Execute OUT – display the result",text:"The value 12 in the accumulator is sent to the output device. The program has completed this short sequence."}
+]},
+load:{title:"LDA 20 → OUT",rows:[["00","LDA 20"],["01","OUT"],["20","42"]],steps:[
+{phase:"FETCH 1 – PC → MAR",active:["pc","mar"],pc:"00",mar:"00",mdr:"—",cir:"—",acc:"0",cu:"Fetch",alu:"Waiting",bus:"Address bus: 00 is sent to RAM.",name:"Copy the next instruction address",text:"PC contains 00. Copy this address into MAR."},
+{phase:"FETCH 2 – RAM → MDR",active:["mar","mdr"],pc:"01",mar:"00",mdr:"LDA 20",cir:"—",acc:"0",cu:"READ",alu:"Waiting",bus:"READ signal; instruction LDA 20 travels along the data bus to MDR.",name:"Read the instruction",text:"RAM sends LDA 20 to MDR. PC advances to 01."},
+{phase:"FETCH 3 – MDR → CIR",active:["mdr","cir"],pc:"01",mar:"00",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"Fetch complete",alu:"Waiting",bus:"LDA 20 is copied into CIR.",name:"Copy instruction into CIR",text:"CIR holds the current instruction."},
+{phase:"DECODE",active:["cir","cu"],pc:"01",mar:"00",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"Decode LDA 20",alu:"Waiting",bus:"CU identifies LDA and operand address 20.",name:"Decode LDA",text:"LDA means load the contents of memory address 20 into ACC."},
+{phase:"EXECUTE – Read address 20",active:["mar","cu"],pc:"01",mar:"20",mdr:"LDA 20",cir:"LDA 20",acc:"0",cu:"READ address 20",alu:"Not required",bus:"MAR holds 20; READ signal is sent.",name:"Find the data",text:"The address 20 is placed in MAR and RAM is asked to read that location."},
+{phase:"EXECUTE – RAM → MDR",active:["mdr"],pc:"01",mar:"20",mdr:"42",cir:"LDA 20",acc:"0",cu:"Read data",alu:"Not required",bus:"The value 42 moves from RAM to MDR.",name:"Receive the value",text:"RAM returns 42 into MDR."},
+{phase:"EXECUTE – MDR → ACC",active:["acc","mdr"],pc:"01",mar:"20",mdr:"42",cir:"LDA 20",acc:"42",cu:"Load complete",alu:"Not required",bus:"MDR copies 42 into ACC.",name:"Load ACC",text:"ACC now contains 42. LDA has completed."}
+]},
+store:{title:"STA 22",rows:[["00","STA 22"],["22","0"]],steps:[
+{phase:"FETCH 1 – PC → MAR",active:["pc","mar"],pc:"00",mar:"00",mdr:"—",cir:"—",acc:"15",cu:"Fetch",alu:"Waiting",bus:"Address bus: 00 is sent to RAM.",name:"Copy the instruction address",text:"PC contains 00. Copy this address into MAR."},
+{phase:"FETCH 2 – RAM → MDR",active:["mdr","mar"],pc:"01",mar:"00",mdr:"STA 22",cir:"—",acc:"15",cu:"READ",alu:"Waiting",bus:"READ signal; STA 22 moves from RAM into MDR.",name:"Read the instruction",text:"RAM sends STA 22 into MDR. PC advances to 01."},
+{phase:"FETCH 3 – MDR → CIR",active:["mdr","cir"],pc:"01",mar:"00",mdr:"STA 22",cir:"STA 22",acc:"15",cu:"Fetch complete",alu:"Waiting",bus:"STA 22 is copied into CIR.",name:"Copy instruction into CIR",text:"CIR holds STA 22."},
+{phase:"DECODE",active:["cir","cu"],pc:"01",mar:"00",mdr:"STA 22",cir:"STA 22",acc:"15",cu:"Decode STA 22",alu:"Waiting",bus:"CU identifies STA: store the ACC contents at memory address 22.",name:"Decode STA",text:"STA means store the value in the accumulator in the memory location given by the operand."},
+{phase:"EXECUTE – Address to MAR",active:["mar","cu"],pc:"01",mar:"22",mdr:"STA 22",cir:"STA 22",acc:"15",cu:"Prepare WRITE",alu:"Not required",bus:"Address bus carries 22; control bus carries WRITE signal.",name:"Select the memory location",text:"Address 22 is copied into MAR. The CU sends a WRITE signal to memory."},
+{phase:"EXECUTE – ACC → MDR",active:["acc","mdr"],pc:"01",mar:"22",mdr:"15",cir:"STA 22",acc:"15",cu:"Prepare data",alu:"Not required",bus:"The value 15 is copied from ACC into MDR.",name:"Prepare the data to store",text:"The value 15 in ACC is copied into MDR so it can be transferred to memory."},
+{phase:"EXECUTE – MDR → RAM",active:["mdr"],pc:"01",mar:"22",mdr:"15",cir:"STA 22",acc:"15",cu:"WRITE complete",alu:"Not required",bus:"WRITE signal: data bus transfers 15 to RAM address 22.",name:"Store the value",text:"RAM stores 15 at address 22. The memory location has changed from 0 to 15."}
+]}
+};
+let current="add",step=0,timer=null;
+function renderMemory(){let rows=examples[current].rows;document.getElementById("memory-rows").innerHTML=rows.map((r,i)=>`<div class="memrow" id="mem-${r[0]}"><span>${r[0]}</span><span>${r[1]}</span><span>${i<3?"Instruction":"Data"}</span></div>`).join("");document.getElementById("program-table").innerHTML=rows.map((r,i)=>`<tr id="prog-${r[0]}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}
+function paint(){let ex=examples[current],s=ex.steps[step];document.getElementById("phase").textContent=s.phase;document.getElementById("instruction").textContent="Program: "+ex.title;document.getElementById("explain").textContent=s.text;document.getElementById("stepname").textContent=s.name;document.getElementById("steptext").textContent=s.text;document.getElementById("bus-text").textContent=s.bus;
+["pc","mar","mdr","cir","acc","cu","alu"].forEach(k=>{document.getElementById("v-"+k).textContent=s[k]});document.querySelectorAll(".unit").forEach(el=>{el.classList.remove("active","changed");let id=el.id.replace("u-","");if(s.active.includes(id))el.classList.add("active")});document.querySelectorAll(".memrow").forEach(el=>el.classList.remove("active"));let address=s.mar;if(document.getElementById("mem-"+address))document.getElementById("mem-"+address).classList.add("active");
+document.getElementById("bus").classList.toggle("active",s.bus!=="No data is moving yet.");document.getElementById("next").disabled=step>=ex.steps.length-1;document.getElementById("auto").textContent=timer?"Ⅱ Pause":"▶ Play cycle"}
+function stop(){if(timer){clearInterval(timer);timer=null}document.getElementById("auto").textContent="▶ Play cycle"}
+function reset(){stop();step=0;paint()}
+document.getElementById("next").onclick=()=>{stop();if(step<examples[current].steps.length-1){step++;paint()}};
+document.getElementById("reset").onclick=reset;
+document.getElementById("auto").onclick=()=>{if(timer){stop();return}if(step>=examples[current].steps.length-1)step=0;timer=setInterval(()=>{if(step<examples[current].steps.length-1){step++;paint()}else stop()},1700);paint()};
+document.getElementById("example").onchange=e=>{stop();current=e.target.value;step=0;renderMemory();paint()};
+renderMemory();paint();
+
+const quiz=[
+{q:"Which register holds the address of the next instruction?",o:["MAR","PC","MDR","CIR"],a:1,e:"The Program Counter (PC) stores the address of the next instruction to be fetched."},
+{q:"Which register holds the address of the memory location the CPU wants to access?",o:["MAR","ACC","CIR","MDR"],a:0,e:"The Memory Address Register (MAR) holds the address being accessed in memory."},
+{q:"What is stored in the CIR?",o:["The result of an addition","The address of the next instruction","The current instruction being decoded/executed","The data travelling to memory"],a:2,e:"The Current Instruction Register (CIR) holds the instruction currently being decoded and executed."},
+{q:"Which register holds data or instructions being transferred to or from memory?",o:["PC","MDR","ACC","CIR"],a:1,e:"The Memory Data Register (MDR) temporarily holds data or instructions moving between CPU and memory."},
+{q:"What is the main purpose of the Control Unit (CU)?",o:["To perform all calculations","To store the next instruction address","To decode instructions and coordinate CPU operations","To permanently store program files"],a:2,e:"The CU decodes instructions and sends control signals to coordinate the CPU."},
+{q:"Which part of the CPU performs arithmetic calculations such as 7 + 5?",o:["ALU","MAR","PC","CIR"],a:0,e:"The Arithmetic Logic Unit (ALU) performs arithmetic calculations and logical operations."},
+{q:"What is the main role of the Accumulator (ACC)?",o:["To hold the address of the next instruction","To store data and results of calculations","To decode the current instruction","To carry addresses to RAM"],a:1,e:"The ACC holds data being processed and the results produced by the ALU."},
+{q:"During the fetch stage, what normally happens first?",o:["The instruction is decoded","The result is sent to an output device","The address in the PC is copied to the MAR","The ALU adds two numbers"],a:2,e:"The address in the PC is copied to the MAR so memory can locate the instruction."},
+{q:"What happens during the decode stage?",o:["The CU interprets the instruction in the CIR","The PC is deleted","The ALU always performs an addition","The program is saved to secondary storage"],a:0,e:"The CU decodes the instruction in the CIR and determines what operation is required."},
+{q:"In the ADD 21 example, what does the ALU do?",o:["Copies address 21 into PC","Adds the value at address 21 to the value in ACC","Stores the instruction in CIR","Sends a READ signal to the printer"],a:1,e:"ADD adds the value fetched from memory to the current value in ACC; the result is stored in ACC."}
+];
+const qroot=document.getElementById("questions");qroot.innerHTML=quiz.map((q,i)=>`<div class="quizq" id="qq${i}"><b>Q${i+1}. ${q.q}</b>${q.o.map((v,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${v}</label>`).join("")}<div class="feedback" id="fb${i}"></div></div>`).join("");
+document.getElementById("mark").onclick=()=>{let score=0;quiz.forEach((q,i)=>{let chosen=document.querySelector(`input[name="q${i}"]:checked`),fb=document.getElementById("fb"+i),ok=chosen&&Number(chosen.value)===q.a;if(ok)score++;fb.className="feedback show "+(ok?"good":"bad");fb.innerHTML=`<b>${ok?"Correct!":"Correct answer: "+String.fromCharCode(65+q.a)+". "+q.o[q.a]}</b><br>${q.e}`});let result=document.getElementById("quiz-result");result.className="feedback show "+(score>=8?"good":"bad");result.innerHTML=`<b>Your score: ${score} / ${quiz.length}</b> – ${score>=8?"Great work!":"Review the explanations and try again."}`;result.scrollIntoView({behavior:"smooth",block:"nearest"})};
+</script></body></html>
