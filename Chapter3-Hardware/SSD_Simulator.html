@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSD Simulator | Cambridge 9618</title>
+<style>
+:root{--navy:#142640;--blue:#426bd5;--teal:#109b83;--gold:#e9a52b;--red:#d6535b;--ink:#1e2b40;--muted:#68758a;--bg:#f3f6fb;--line:#dce3ed;--purple:#7656c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#142640,#31558f);color:#fff;padding:24px 18px}.wrap{max-width:1160px;margin:auto;padding:0 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0}header p{margin:4px 0;color:#dce6f5}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px;font-size:12px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,select,input,textarea{font:inherit}button,select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}button{font-weight:650}button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bb5ff;outline-offset:2px}
+nav button.active{background:#e8efff;border-color:#9bb1ef;color:#244a9b}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.gold{background:var(--gold);border-color:var(--gold);color:#302000}.green{background:var(--teal);border-color:var(--teal);color:white}.purple{background:var(--purple);border-color:var(--purple);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #2639560b}
+h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr);gap:14px}
+.machine{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.controls{margin-top:10px}.field{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}.field label{font-size:14px;font-weight:650}.field input[type=range]{width:145px;accent-color:var(--blue)}input[type=text]{border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.stat{background:#f0f4fa;border-radius:10px;padding:9px 11px;font-size:13px}.stat strong{display:block;font-size:19px}
+.tip{background:#eef4ff;border-left:4px solid var(--blue);padding:11px 13px;border-radius:8px;margin:10px 0}.status{min-height:54px;border-radius:10px;background:#f3f6fa;padding:10px;font-size:14px}
+.gridssd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.block{border:2px solid #aebbd0;border-radius:12px;padding:9px;background:#fff;min-width:0}.block.selected{border-color:var(--blue);background:#edf2ff}.block h4{font-size:13px;margin:0 0 7px}.pages{display:grid;grid-template-columns:1fr 1fr;gap:5px}.page{border:1px solid #b9c6d8;border-radius:7px;padding:7px 4px;text-align:center;background:#f4f7fb;font-size:12px;cursor:pointer}.page.selected{outline:3px solid #8da8f2}.page.used{background:#c9f0df;border-color:#52a985}.page.invalid{background:#ffe3b3;border-color:#d99a35}.page:focus{outline:3px solid #8da8f2}.cellrow{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.cell{flex:1;min-width:54px;border-radius:9px;padding:8px 4px;text-align:center;border:1px solid #aab7ca;background:#eef2f8;font-size:12px}.cell strong{display:block;font-size:17px}.cell.low{background:#dceaff;border-color:#7196dc}.cell.mid{background:#e9ddff;border-color:#a38bdf}.cell.high{background:#c9f0df;border-color:#64b895}.cell.empty{background:#f1f3f6;color:#68758a}
+.q{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.q p{font-weight:650;margin:0 0 8px}.q label{display:block;padding:4px 0;cursor:pointer}.feedback{font-size:14px;font-weight:650;margin-top:7px}.good{color:#07814e}.bad{color:#bd333e}.small{font-size:13px;color:var(--muted)}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:9px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f0f3fa}.data{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.step{display:flex;gap:10px;align-items:flex-start;margin:9px 0}.num{background:#e8efff;color:#244a9b;border-radius:50%;width:27px;height:27px;display:grid;place-items:center;flex:none;font-weight:750}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.card{padding:14px}.gridssd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{nav,button{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>STORAGE DEVICE | SOLID STATE DRIVE (SSD)</h1><p>Flash memory storage simulation · Cambridge AS &amp; A Level Computer Science 9618</p><span class="tag">Interactive SSD Lab · Offline HTML</span></div></header>
+<main class="wrap">
+<nav>
+<button class="active" data-tab="lab">1. SSD Lab</button>
+<button data-tab="concepts">2. How SSD works</button>
+<button data-tab="challenge">3. Find the Data</button>
+<button data-tab="exam">4. Exam Practice</button>
+</nav>
+
+<section class="panel active" id="lab">
+<div class="card">
+<h2>Explore how an SSD stores data</h2>
+<p class="muted">Choose a memory page, program data into it, read it back, and erase a whole block. This is a simplified physical NAND flash model so you can see why pages are written but blocks are erased.</p>
+<div class="layout">
+<div class="machine">
+<h3>NAND flash memory map</h3>
+<div class="small">Each block contains 4 pages. Select any page to inspect it. Green = programmed page; grey = empty page; amber = invalid/old page.</div>
+<div class="gridssd" id="memoryMap" aria-label="NAND flash blocks and pages"></div>
+<div class="row controls">
+<button class="primary" id="reset">↻ Reset memory</button>
+<button id="showFlow">Show data pathway</button>
+</div>
+<div class="tip" id="flow" style="display:none"><strong>Data pathway:</strong> Computer → SSD controller → NAND flash memory → selected page/cells. The controller manages where data is stored and retrieved.</div>
+</div>
+<div>
+<div class="card" style="margin:0 0 12px">
+<h3>Selected memory location</h3>
+<div class="stat">Location<strong id="location">Block 1 · Page 1</strong></div>
+<div class="field"><label for="blockSelect">Block:</label><select id="blockSelect"><option value="0">Block 1</option><option value="1">Block 2</option><option value="2">Block 3</option><option value="3">Block 4</option></select></div>
+<div class="field"><label for="pageSelect">Page:</label><select id="pageSelect"><option value="0">Page 1</option><option value="1">Page 2</option><option value="2">Page 3</option><option value="3">Page 4</option></select></div>
+<p class="small">A page is the unit commonly read or programmed. A whole block is the unit erased in NAND flash.</p>
+</div>
+<div class="card" style="margin:0">
+<h3>Read / Write / Erase</h3>
+<div class="field"><label for="writeData">Data to store:</label><input id="writeData" type="text" maxlength="16" value="HELLO" placeholder="Type data"></div>
+<div class="row"><button class="green" id="write">✎ Program page</button><button class="primary" id="read">⌕ Read page</button><button class="gold" id="erase">⌫ Erase block</button></div>
+<div class="status" id="result" aria-live="polite" style="margin-top:10px">Select a page. Enter data and choose Program page, or choose Read page.</div>
+<div class="cellrow" id="cellView">
+<div class="cell empty"><strong>—</strong>Cell 1</div><div class="cell empty"><strong>—</strong>Cell 2</div><div class="cell empty"><strong>—</strong>Cell 3</div><div class="cell empty"><strong>—</strong>Cell 4</div>
+</div>
+<div class="row"><div class="stat">Programmed pages<strong id="usedCount">0 / 16</strong></div><div class="stat">Erase operations<strong id="eraseCount">0</strong></div></div>
+</div>
+</div>
+</div>
+<div class="tip"><strong>Try this experiment:</strong> 1) Store “HELLO” in Block 1, Page 1. 2) Read it. 3) Try to program different data into the same page. 4) Notice that NAND flash cannot simply overwrite a programmed page. 5) Erase Block 1, then program the page again. Observe that erasing affects every page in that block.</div>
+</div>
+</section>
+
+<section class="panel" id="concepts">
+<div class="card">
+<h2>How does an SSD store and retrieve data?</h2>
+<div class="tip"><strong>Key idea:</strong> An SSD stores data in NAND flash memory cells. Each cell stores information by holding an electrical charge. There are no spinning platters or moving read/write heads.</div>
+<h3>Inside NAND flash memory</h3>
+<table>
+<tr><th>Part / term</th><th>What it means</th></tr>
+<tr><td>Flash memory cell</td><td>A tiny electronic component that stores information by retaining an electrical charge. The charge level changes the cell's threshold voltage.</td></tr>
+<tr><td>Page</td><td>A group of memory cells. Data is read and programmed (written) in pages.</td></tr>
+<tr><td>Block</td><td>A group of pages. NAND flash erases data in whole blocks, not one individual page at a time.</td></tr>
+<tr><td>NAND flash</td><td>Non-volatile memory: it retains stored data when power is switched off.</td></tr>
+<tr><td>SSD controller</td><td>Manages communication, logical-to-physical addresses, error correction and where data is stored in flash memory.</td></tr>
+<tr><td>Wear levelling</td><td>Spreads write/erase activity across memory blocks to help prevent some blocks wearing out much earlier than others.</td></tr>
+</table>
+<h3>What happens when data is written?</h3>
+<div class="step"><span class="num">1</span><div>The computer sends a write request to the SSD controller.</div></div>
+<div class="step"><span class="num">2</span><div>The controller selects available NAND flash pages (the physical location may differ from the computer's logical address).</div></div>
+<div class="step"><span class="num">3</span><div>Electrical operations program the memory cells, changing their charge levels / threshold voltages to represent data.</div></div>
+<div class="step"><span class="num">4</span><div>The data remains stored without power because NAND flash is non-volatile.</div></div>
+<h3>What happens when data is read?</h3>
+<div class="step"><span class="num">1</span><div>The controller locates the page containing the requested data.</div></div>
+<div class="step"><span class="num">2</span><div>The SSD senses the cells' electrical characteristics (threshold voltages).</div></div>
+<div class="step"><span class="num">3</span><div>The controller interprets the sensed states, applies error correction if needed, and returns the data to the computer.</div></div>
+<h3>Why does NAND erase a whole block?</h3>
+<p>NAND flash is designed so that data is programmed in pages but erased in larger blocks. If a page needs replacing, the controller usually writes the updated data to another available page and marks the old page as invalid. Later, garbage collection copies any still-valid pages elsewhere and erases the entire block so it can be reused.</p>
+<div class="tip"><strong>Important exam vocabulary:</strong> solid-state storage · NAND flash · non-volatile · electrical charge · memory cell · page · block · SSD controller · wear levelling · garbage collection.</div>
+</div>
+<div class="card">
+<h2>SSD vs HDD – the key difference</h2>
+<table><tr><th>HDD</th><th>SSD</th></tr>
+<tr><td>Stores data magnetically on rotating platters.</td><td>Stores data as electrical charge states in NAND flash memory cells.</td></tr>
+<tr><td>Uses a moving read/write head and actuator arm.</td><td>Has no moving mechanical parts; the controller accesses electronic memory.</td></tr>
+<tr><td>Uses tracks and sectors as physical recording locations.</td><td>Organises NAND flash into pages and blocks.</td></tr>
+<tr><td>Mechanical movement causes seek time and rotational latency.</td><td>No mechanical seek or rotational delay, so access is generally faster.</td></tr>
+</table>
+</div>
+</section>
+
+<section class="panel" id="challenge">
+<div class="card">
+<h2>Find the Data Challenge</h2>
+<p class="muted">A file fragment has been stored in one NAND flash page. Choose the correct block and page, then retrieve it.</p>
+<div class="stat">Target location<strong id="target">Block 3 · Page 2</strong></div>
+<div class="field"><label for="challengeBlock">Choose block:</label><select id="challengeBlock"><option value="0">Block 1</option><option value="1">Block 2</option><option value="2">Block 3</option><option value="3">Block 4</option></select></div>
+<div class="field"><label for="challengePage">Choose page:</label><select id="challengePage"><option value="0">Page 1</option><option value="1">Page 2</option><option value="2">Page 3</option><option value="3">Page 4</option></select></div>
+<button class="primary" id="retrieve">Retrieve data</button>
+<div class="status" id="challengeFeedback" style="margin-top:10px">Find the correct block and page.</div>
+<div class="row" style="margin-top:12px"><div class="stat">Attempts<strong id="attempts">0</strong></div><div class="stat">Successful reads<strong id="successes">0</strong></div></div>
+<div class="tip"><strong>Think:</strong> In a real SSD, the controller translates the computer's logical address to the physical flash location. The simplified challenge shows the physical page only.</div>
+</div>
+</section>
+
+<section class="panel" id="exam">
+<div class="card"><h2>Cambridge-style knowledge check</h2><p class="muted">Choose the best answer. Mark your answers to see your score and explanations.</p><div id="quiz"></div><button class="primary" id="mark">Mark answers</button> <button id="retry">Try again</button><div class="tip" id="quizResult" style="display:none"></div></div>
+<div class="card">
+<h2>Written exam practice</h2>
+<p><strong>Explain how an SSD stores data and describe the difference between a page and a block. (5 marks)</strong></p>
+<textarea id="written" rows="5" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="An SSD stores data using..."></textarea>
+<div class="row" style="margin-top:8px"><button class="primary" id="modelBtn">Show model answer</button><button id="clear">Clear</button></div>
+<div class="tip" id="model" style="display:none"><strong>Model answer:</strong><ol><li>An SSD uses NAND flash memory, which is non-volatile.</li><li>Data is stored in memory cells as different electrical charge levels / threshold voltages.</li><li>A group of cells forms a page; data is read and programmed in pages.</li><li>Several pages form a block; erasing takes place a block at a time.</li><li>The SSD controller manages the storage and retrieval of data.</li></ol></div>
+</div>
+</section>
+<footer class="small" style="padding:8px 4px 30px">Educational model only. The memory map uses 4 blocks with 4 pages each and simplified cell states. Real SSDs use much larger NAND arrays, complex encoding, error correction, address translation, caching and controller algorithms. The model illustrates the page-program / block-erase principle, not the electrical circuitry of a real NAND chip.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+const BLOCKS=4,PAGES=4;
+let memory=Array.from({length:BLOCKS},()=>Array(PAGES).fill(null));
+let selectedBlock=0,selectedPage=0,eraseCount=0;
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selected(){return memory[selectedBlock][selectedPage]}
+function render(){
+ let html='';
+ for(let b=0;b<BLOCKS;b++){
+  html+=`<div class="block ${b===selectedBlock?'selected':''}"><h4>BLOCK ${b+1}</h4><div class="pages">`;
+  for(let p=0;p<PAGES;p++){
+   const d=memory[b][p],cls=d?(d.valid?'used':'invalid'):'';
+   html+=`<button class="page ${cls} ${b===selectedBlock&&p===selectedPage?'selected':''}" data-b="${b}" data-p="${p}" aria-label="Block ${b+1}, Page ${p+1}, ${d?(d.valid?'programmed':'invalid'):'empty'}">Page ${p+1}<br>${d?(d.valid?'● DATA':'× OLD'):'○ EMPTY'}</button>`;
+  }
+  html+='</div></div>';
+ }
+ $('memoryMap').innerHTML=html;
+ document.querySelectorAll('.page').forEach(btn=>btn.onclick=()=>select(+btn.dataset.b,+btn.dataset.p));
+ $('blockSelect').value=selectedBlock;$('pageSelect').value=selectedPage;
+ $('location').textContent=`Block ${selectedBlock+1} · Page ${selectedPage+1}`;
+ $('usedCount').textContent=memory.flat().filter(x=>x&&x.valid).length+' / 16';
+ $('eraseCount').textContent=eraseCount;
+ renderCells();
+}
+function select(b,p){selectedBlock=b;selectedPage=p;render();$('result').textContent=`Selected Block ${b+1}, Page ${p+1}. Choose an operation.`}
+function renderCells(){
+ const d=selected();
+ if(!d){$('cellView').innerHTML=Array.from({length:4},(_,i)=>`<div class="cell empty"><strong>—</strong>Cell ${i+1}<br>Empty</div>`).join('');return}
+ const levels=d.levels||[0,1,0,1];
+ $('cellView').innerHTML=levels.map((v,i)=>`<div class="cell ${v===0?'low':v===1?'mid':'high'}"><strong>${['L0','L1','L2'][v]}</strong>Cell ${i+1}<br>Charge state</div>`).join('');
+}
+$('blockSelect').onchange=()=>select(+$('blockSelect').value,selectedPage);
+$('pageSelect').onchange=()=>select(selectedBlock,+$('pageSelect').value);
+$('write').onclick=()=>{
+ const value=$('writeData').value.trim();
+ if(!value){$('result').textContent='Enter some data before programming the page.';return}
+ if(selected()){ $('result').innerHTML='<span class="bad">Cannot program this page.</span> It already contains programmed data. NAND flash pages cannot simply be overwritten. Erase the whole block first, or choose an empty page.';return}
+ const levels=Array.from({length:4},(_,i)=>(value.charCodeAt(i%value.length)+i)%3);
+ memory[selectedBlock][selectedPage]={value,valid:true,levels};
+ $('result').innerHTML=`<span class="good">Page programmed successfully.</span> “<strong>${esc(value)}</strong>” is represented by simplified electrical charge states in Block ${selectedBlock+1}, Page ${selectedPage+1}. The data remains stored without power.`;
+ render();
+};
+$('read').onclick=()=>{
+ const d=selected();
+ if(!d||!d.valid){$('result').innerHTML='<span class="bad">No current data found.</span> This page is empty or marked invalid. Select a programmed page to read its data.';return}
+ $('result').innerHTML=`<span class="good">Data read successfully:</span> <strong class="data">${esc(d.value)}</strong><br>The controller senses the memory cells’ electrical characteristics and interprets their stored states.`;
+ renderCells();
+};
+$('erase').onclick=()=>{
+ const any=memory[selectedBlock].some(x=>x!==null);
+ if(!any){$('result').textContent=`Block ${selectedBlock+1} is already empty. There is no stored data to erase.`;return}
+ memory[selectedBlock]=Array(PAGES).fill(null);eraseCount++;
+ $('result').innerHTML=`<span class="good">Block erased.</span> All 4 pages in Block ${selectedBlock+1} are now empty. Notice: you erased the entire block, not just the selected page.`;
+ render();
+};
+$('reset').onclick=()=>{memory=Array.from({length:BLOCKS},()=>Array(PAGES).fill(null));eraseCount=0;selectedBlock=0;selectedPage=0;$('result').textContent='Memory reset. All pages are empty.';render()};
+$('showFlow').onclick=()=>{$('flow').style.display=$('flow').style.display==='none'?'block':'none'};
+render();
+// Challenge page data is independent of the learner's lab.
+const target={b:2,p:1,value:'PROJECT FILE'};
+let attempts=0,successes=0;
+$('retrieve').onclick=()=>{
+ attempts++;
+ const b=+$('challengeBlock').value,p=+$('challengePage').value;
+ if(b===target.b&&p===target.p){successes++;$('challengeFeedback').innerHTML='<span class="good">Correct! You found the page.</span> The stored file fragment is “PROJECT FILE”. The SSD controller can read the data from this physical page.'}
+ else $('challengeFeedback').innerHTML='<span class="bad">Not quite.</span> Check the target location: Block 3, Page 2. Remember that pages are grouped inside blocks.';
+ $('attempts').textContent=attempts;$('successes').textContent=successes;
+};
+const qs=[
+{q:'How does an SSD store data?',o:['As magnetic patterns on spinning platters','As electrical charge states in NAND flash memory cells','As marks made by a laser on a disc','As data in moving read/write heads'],a:1,e:'NAND flash cells store data using electrical charge / threshold voltage states.'},
+{q:'What does non-volatile mean?',o:['Data is lost when power is removed','The device must keep spinning','Data is retained when power is removed','Data can only be read once'],a:2,e:'Non-volatile storage retains data without a continuous power supply.'},
+{q:'What is a page in NAND flash?',o:['A group of memory cells used as a read/program unit','The whole SSD','A mechanical disk surface','A moving arm'],a:0,e:'A page is a group of cells. NAND flash is commonly read and programmed in pages.'},
+{q:'What is the usual erase unit in NAND flash?',o:['A single bit','A single cell only','A page','A block containing multiple pages'],a:3,e:'NAND flash erases data in blocks, which contain multiple pages.'},
+{q:'A page already contains programmed data. What does this simplified NAND model require before reusing it?',o:['Spin the platter faster','Erase the whole block first','Move a read/write head','Switch off the computer'],a:1,e:'NAND flash generally cannot overwrite a programmed page directly; erasure is performed at block level.'},
+{q:'Which component manages data placement and retrieval in an SSD?',o:['Actuator arm','Spindle','SSD controller','Read/write head'],a:2,e:'The SSD controller manages communication, address translation, error correction and flash memory operations.'},
+{q:'What is wear levelling designed to do?',o:['Make the SSD platter rotate evenly','Spread write/erase activity across blocks','Increase the number of moving parts','Convert flash data into magnetic patterns'],a:1,e:'Wear levelling distributes program/erase cycles to reduce uneven wear across blocks.'},
+{q:'Which statement correctly compares an SSD with an HDD?',o:['Both use rotating magnetic platters','An SSD has a moving read/write head','An SSD uses NAND flash and has no moving mechanical parts','An HDD stores data as electrical charge in NAND cells'],a:2,e:'An SSD uses flash memory and has no moving mechanical parts; an HDD uses magnetic platters and a moving head.'}
+];
+function renderQuiz(){$('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join('')}<div class="feedback" id="fb${i}"></div></div>`).join('')}
+$('mark').onclick=()=>{let score=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name="q${i}"]:checked`),ok=v&&+v.value===q.a;if(ok)score++;$('fb'+i).innerHTML=(ok?'<span class="good">Correct. </span>':'<span class="bad">Incorrect. </span>')+q.e});$('quizResult').style.display='block';$('quizResult').innerHTML=`<strong>Score: ${score}/${qs.length}</strong> — Read the feedback below each question and try again.`};
+$('retry').onclick=()=>{renderQuiz();$('quizResult').style.display='none'};
+$('modelBtn').onclick=()=>{$('model').style.display=$('model').style.display==='none'?'block':'none'};
+$('clear').onclick=()=>{$('written').value='';$('model').style.display='none'};
+renderQuiz();
+</script>
+</body>
+</html>
