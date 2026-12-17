@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDD Simulator | Cambridge 9618</title>
+<style>
+:root{--navy:#142640;--blue:#426bd5;--teal:#109b83;--gold:#e9a52b;--red:#d6535b;--ink:#1e2b40;--muted:#68758a;--bg:#f3f6fb;--line:#dce3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#142640,#31558f);color:#fff;padding:24px 18px}.wrap{max-width:1160px;margin:auto;padding:0 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0}header p{margin:4px 0;color:#dce6f5}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px;font-size:12px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}button{font-weight:650}button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb5ff;outline-offset:2px}
+nav button.active{background:#e8efff;border-color:#9bb1ef;color:#244a9b}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.gold{background:var(--gold);border-color:var(--gold);color:#302000}.green{background:var(--teal);border-color:var(--teal);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #2639560b}
+h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:14px}
+.machine{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:12px}
+svg{width:100%;height:auto;display:block}.platter{fill:#dce4ef;stroke:#526985;stroke-width:3}.track{fill:none;stroke:#9aa9bc;stroke-width:1.5}.sectorLine{stroke:#9aa9bc;stroke-width:1.2}.sector{fill:#edf2f8;stroke:#8fa0b7;stroke-width:1}.sector.selected{fill:#f9d98c;stroke:#b77a12;stroke-width:2}.sector.hasdata{fill:#bdebd9}.sector.selected.hasdata{fill:#f5c65d}.hub{fill:#8799b2;stroke:#536783;stroke-width:2}.head{stroke:#d6535b;stroke-width:8;stroke-linecap:round}.arm{stroke:#526985;stroke-width:8;stroke-linecap:round}.arrow{stroke:#526985;stroke-width:2;fill:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.controls{margin-top:10px}.field{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}.field label{font-size:14px;font-weight:650}.field input[type=range]{width:145px;accent-color:var(--blue)}input[type=text]{border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.stat{background:#f0f4fa;border-radius:10px;padding:9px 11px;font-size:13px}.stat strong{display:block;font-size:19px}
+.tip{background:#eef4ff;border-left:4px solid var(--blue);padding:11px 13px;border-radius:8px;margin:10px 0}.status{min-height:52px;border-radius:10px;background:#f3f6fa;padding:10px;font-size:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.q p{font-weight:650;margin:0 0 8px}.q label{display:block;padding:4px 0;cursor:pointer}.feedback{font-size:14px;font-weight:650;margin-top:7px}.good{color:#07814e}.bad{color:#bd333e}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:9px;border:1px solid var(--line);text-align:left}th{background:#f0f3fa}
+.small{font-size:13px;color:var(--muted)}.data{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px;overflow-wrap:anywhere}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.card{padding:14px}}
+@media print{nav,button{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>STORAGE DEVICE | HARD DISK DRIVE (HDD)</h1><p>Mechanical storage simulation · Cambridge AS & A Level Computer Science 9618</p><span class="tag">Interactive HDD lab · Offline HTML</span></div></header>
+<main class="wrap">
+<nav><button class="active" data-tab="lab">1. HDD Lab</button><button data-tab="concepts">2. How HDD works</button><button data-tab="challenge">3. Find the Data</button><button data-tab="exam">4. Exam Practice</button></nav>
+<section class="panel active" id="lab">
+<div class="card"><h2>Explore the inside of a hard disk drive</h2><p class="muted">Rotate the platter, move the read/write head to a track, select a sector, then read or write data. The model shows one platter surface and uses simplified data blocks.</p>
+<div class="layout">
+<div class="machine">
+<svg viewBox="0 0 600 470" role="img" aria-label="HDD platter with concentric tracks, sectors, central spindle, and movable read write head">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#526985" stroke-width="1.2"/></marker></defs>
+<g id="diskGroup">
+<circle cx="260" cy="220" r="190" class="platter"/>
+<g id="sectorShapes"></g><g id="trackShapes"></g>
+<circle cx="260" cy="220" r="30" class="hub"/><circle cx="260" cy="220" r="8" fill="#e9eef5" stroke="#536783" stroke-width="2"/>
+</g>
+<g id="headGroup">
+<line id="armLine" x1="500" y1="390" x2="400" y2="320" class="arm"/>
+<line id="headLine" x1="400" y1="320" x2="395" y2="320" class="head"/>
+<circle id="headTip" cx="395" cy="320" r="7" fill="#d6535b" stroke="#fff" stroke-width="2"/>
+</g>
+<text x="260" y="445" text-anchor="middle" font-size="13" fill="#53657d">PLATTER · TRACKS · SECTORS</text>
+<text x="500" y="420" text-anchor="middle" font-size="12" fill="#53657d">READ / WRITE HEAD</text>
+</svg>
+<div class="row controls"><button class="primary" id="rotate">▶ Start platter</button><button id="stopRotate">Ⅱ Stop</button><button id="stepRotate">Rotate 45°</button><button id="home">Home head</button></div>
+</div>
+<div>
+<div class="card" style="margin:0 0 12px">
+<h3>Read/write head controls</h3>
+<div class="field"><label for="track">Track:</label><input id="track" type="range" min="1" max="5" value="3"><strong id="trackVal">3</strong></div>
+<div class="field"><label for="sector">Sector:</label><select id="sector"><option value="0">Sector 1</option><option value="1">Sector 2</option><option value="2">Sector 3</option><option value="3">Sector 4</option><option value="4">Sector 5</option><option value="5">Sector 6</option><option value="6">Sector 7</option><option value="7">Sector 8</option></select></div>
+<div class="stat">Current location<strong id="location">Track 3 · Sector 1</strong></div>
+<p class="small">Move the head radially to select a track. Choose a sector on the rotating platter.</p>
+</div>
+<div class="card" style="margin:0">
+<h3>Data operations</h3>
+<div class="field"><label for="writeData">Data to write:</label><input id="writeData" type="text" maxlength="12" value="HELLO" placeholder="Enter data"></div>
+<div class="row"><button class="green" id="write">✎ Write data</button><button class="primary" id="read">⌕ Read data</button></div>
+<div class="status" id="result" aria-live="polite" style="margin-top:10px">Select a track and sector, then choose Read or Write.</div>
+<div class="row" style="margin-top:10px"><div class="stat">Rotation angle<strong id="angle">0°</strong></div><div class="stat">Stored blocks<strong id="stored">0 / 40</strong></div></div>
+</div>
+</div></div>
+<div class="tip"><strong>Try this experiment:</strong> Select Track 3, Sector 1 and write “HELLO”. Move to another sector and write “DATA”. Rotate the platter, return to Track 3, Sector 1 and read the stored data.</div>
+</div>
+</section>
+<section class="panel" id="concepts">
+<div class="card"><h2>How does an HDD store and retrieve data?</h2>
+<div class="tip"><strong>Key idea:</strong> An HDD stores data magnetically on the surface of rotating platters. The read/write head accesses the required location.</div>
+<table><tr><th>Part</th><th>Function</th></tr>
+<tr><td>Platter</td><td>A circular disk coated with magnetic material. Data is stored on its surface.</td></tr>
+<tr><td>Track</td><td>A concentric circular path on the platter where data is recorded.</td></tr>
+<tr><td>Sector</td><td>A subdivision of a track. It stores a fixed-size block of data.</td></tr>
+<tr><td>Read/write head</td><td>Moves across the platter surface to read data or change magnetic patterns to write data.</td></tr>
+<tr><td>Spindle</td><td>Rotates the platters at high speed.</td></tr>
+<tr><td>Actuator arm</td><td>Moves the read/write head to the required track.</td></tr></table>
+<h3>Reading data – simplified sequence</h3><ol><li>The operating system requests data from a particular location.</li><li>The actuator arm moves the read head to the correct track (seek).</li><li>The platter rotates until the required sector is beneath the head (rotational latency).</li><li>The read head detects the magnetic pattern and converts it into data.</li></ol>
+<h3>Writing data – simplified sequence</h3><ol><li>The actuator moves the write head to the required track.</li><li>The platter rotates until the correct sector is beneath the head.</li><li>The write head changes the magnetic pattern on the platter to represent the data.</li></ol>
+<div class="tip"><strong>Exam vocabulary:</strong> magnetic storage · platter · track · sector · read/write head · actuator arm · spindle · seek time · rotational latency.</div>
+</div>
+</section>
+<section class="panel" id="challenge">
+<div class="card"><h2>Find the Data Challenge</h2><p class="muted">A file fragment is stored at a specific track and sector. Move the head and select the correct sector to retrieve it.</p>
+<div class="stat">Target location<strong id="target">Track 2 · Sector 4</strong></div>
+<div class="field"><label for="challengeTrack">Head track:</label><input id="challengeTrack" type="range" min="1" max="5" value="1"><strong id="challengeTrackVal">1</strong></div>
+<div class="field"><label for="challengeSector">Sector:</label><select id="challengeSector"><option value="0">Sector 1</option><option value="1">Sector 2</option><option value="2">Sector 3</option><option value="3">Sector 4</option><option value="4">Sector 5</option><option value="5">Sector 6</option><option value="6">Sector 7</option><option value="7">Sector 8</option></select></div>
+<button class="primary" id="retrieve">Retrieve data</button><div class="status" id="challengeFeedback" style="margin-top:10px">Move the head to the target track and sector.</div>
+<div class="row" style="margin-top:12px"><div class="stat">Attempts<strong id="attempts">0</strong></div><div class="stat">Successful reads<strong id="successes">0</strong></div></div>
+</div>
+</section>
+<section class="panel" id="exam">
+<div class="card"><h2>Cambridge-style knowledge check</h2><p class="muted">Choose the best answer and mark your work.</p><div id="quiz"></div><button class="primary" id="mark">Mark answers</button> <button id="retry">Try again</button><div class="tip" id="quizResult" style="display:none"></div></div>
+<div class="card"><h2>Written exam practice</h2><p><strong>Describe how data is read from a hard disk drive. (4 marks)</strong></p><textarea id="written" rows="5" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="The actuator arm moves..."></textarea><div class="row" style="margin-top:8px"><button class="primary" id="modelBtn">Show model answer</button><button id="clear">Clear</button></div><div class="tip" id="model" style="display:none"><strong>Model answer:</strong><ol><li>The actuator arm moves the read head to the required track.</li><li>The platter rotates until the required sector is positioned beneath the read head.</li><li>The read head detects the magnetic pattern stored on the platter.</li><li>The pattern is converted into binary data and sent to the computer.</li></ol></div></div>
+</section>
+<footer class="small" style="padding:8px 4px 30px">Educational HDD model. The platter rotation and magnetic data blocks are simplified for learning; a real HDD has much more complex encoding, servo control and multiple surfaces.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+const cx=260,cy=220,radii=[62,88,114,140,166],sectors=8;
+let angle=0,rotation=null,headTrack=3,headSector=0;
+const diskData={};
+function key(t,s){return `${t}-${s}`}
+function polar(r,a){let rad=a*Math.PI/180;return [cx+r*Math.cos(rad),cy+r*Math.sin(rad)]}
+function sectorPath(r1,r2,a1,a2){let p1=polar(r2,a1),p2=polar(r2,a2),p3=polar(r1,a2),p4=polar(r1,a1);return `M ${p1[0]} ${p1[1]} A ${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`}
+function renderDisk(){
+ let sh='',tracks='';
+ for(let t=0;t<5;t++){
+  for(let s=0;s<8;s++){let a1=angle+s*45,a2=angle+(s+1)*45,selected=(t+1===headTrack&&s===headSector),has=!!diskData[key(t+1,s)];sh+=`<path d="${sectorPath(radii[t]-12,radii[t]+12,a1,a2)}" class="sector ${selected?'selected':''} ${has?'hasdata':''}"/>`}
+  tracks+=`<circle cx="${cx}" cy="${cy}" r="${radii[t]}" class="track"/>`;
+ }
+ $('sectorShapes').innerHTML=sh;$('trackShapes').innerHTML=tracks;
+ let p=polar(radii[headTrack-1],angle+headSector*45+22.5);
+ $('armLine').setAttribute('x2',p[0]);$('armLine').setAttribute('y2',p[1]);$('headLine').setAttribute('x1',p[0]);$('headLine').setAttribute('y1',p[1]);$('headLine').setAttribute('x2',p[0]+12);$('headLine').setAttribute('y2',p[1]-8);$('headTip').setAttribute('cx',p[0]+12);$('headTip').setAttribute('cy',p[1]-8);
+ $('angle').textContent=((angle%360)+360)%360+'°';$('location').textContent=`Track ${headTrack} · Sector ${headSector+1}`;$('stored').textContent=Object.keys(diskData).length+' / 40';
+}
+function moveHead(){headTrack=+$('track').value;headSector=+$('sector').value;$('trackVal').textContent=headTrack;renderDisk()}
+$('track').oninput=moveHead;$('sector').onchange=moveHead;
+function start(){if(rotation)return;rotation=setInterval(()=>{angle=(angle+5)%360;renderDisk()},100);$('rotate').textContent='⟳ Platter spinning'}
+function stop(){if(rotation){clearInterval(rotation);rotation=null}$('rotate').textContent='▶ Start platter'}
+$('rotate').onclick=start;$('stopRotate').onclick=stop;$('stepRotate').onclick=()=>{angle=(angle+45)%360;renderDisk()};$('home').onclick=()=>{$('track').value=3;$('sector').value=0;moveHead()};
+$('write').onclick=()=>{let val=$('writeData').value.trim();if(!val){$('result').textContent='Enter some data before writing.';return}diskData[key(headTrack,headSector)]=val;$('result').innerHTML=`<span class="good">Write complete.</span> “${escapeHTML(val)}” stored at Track ${headTrack}, Sector ${headSector+1}. The write head records a magnetic pattern in this sector.`;renderDisk()};
+$('read').onclick=()=>{let val=diskData[key(headTrack,headSector)];$('result').innerHTML=val?`<span class="good">Data read successfully:</span> <strong class="data">${escapeHTML(val)}</strong><br>Read head accessed Track ${headTrack}, Sector ${headSector+1}.`:`<span class="bad">No data stored here.</span> Track ${headTrack}, Sector ${headSector+1} is empty in this teaching model.`};
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderDisk();
+// Challenge fixed target
+const target={t:2,s:3};let attempts=0,successes=0;
+$('challengeTrack').oninput=()=>{$('challengeTrackVal').textContent=$('challengeTrack').value};
+$('retrieve').onclick=()=>{attempts++;let t=+$('challengeTrack').value,s=+$('challengeSector').value;if(t===target.t&&s===target.s){successes++;$('challengeFeedback').innerHTML='<span class="good">Correct! You found the stored data block.</span> The read head is at Track 2, Sector 4.'}else $('challengeFeedback').innerHTML='<span class="bad">Not the correct location.</span> Move the read/write head to Track 2 and select Sector 4.';$('attempts').textContent=attempts;$('successes').textContent=successes};
+const qs=[
+{q:'How is data stored on an HDD platter?',o:['As magnetic patterns','As electrical charge in capacitors','As light pulses'],a:0,e:'An HDD stores data magnetically on the platter surface.'},
+{q:'What is a track?',o:['A wedge-shaped subdivision','A concentric circular path','The central spindle'],a:1,e:'Tracks are concentric circular paths on the platter.'},
+{q:'What is a sector?',o:['A subdivision of a track','The arm that moves the head','The motor that spins the disk'],a:0,e:'A sector is a subdivision of a track and stores a block of data.'},
+{q:'What moves the read/write head to the required track?',o:['The spindle','The actuator arm','The platter coating'],a:1,e:'The actuator arm moves the head across the platter to the required track.'},
+{q:'What must happen before the required sector can be read?',o:['The platter rotates until the sector is under the head','The platter stops permanently','The magnetic coating is removed'],a:0,e:'The platter rotates to position the required sector beneath the read head.'},
+{q:'What does the read head do?',o:['Changes the magnetic pattern only','Detects the magnetic pattern to retrieve data','Heats the platter'],a:1,e:'The read head detects magnetic patterns stored on the platter and converts them into data.'}
+];
+function renderQuiz(){$('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join('')}<div class="feedback" id="fb${i}"></div></div>`).join('')}
+$('mark').onclick=()=>{let score=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),ok=v&&+v.value===q.a;if(ok)score++;$('fb'+i).innerHTML=(ok?'<span class="good">Correct. </span>':'<span class="bad">Incorrect. </span>')+q.e});$('quizResult').style.display='block';$('quizResult').innerHTML=`<strong>Score: ${score}/${qs.length}</strong> — Review the feedback below each question.`};
+$('retry').onclick=()=>{renderQuiz();$('quizResult').style.display='none'};
+$('modelBtn').onclick=()=>{$('model').style.display=$('model').style.display==='none'?'block':'none'};$('clear').onclick=()=>{$('written').value='';$('model').style.display='none'};
+renderQuiz();
+</script></body></html>
